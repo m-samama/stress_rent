@@ -163,6 +163,7 @@ class HomeScreen extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final post = fetchPosts.posts[index];
                   return FeedTile(
+                  postId: post.id ?? "",
                     item: FeedItem(
                       username: post.username ?? "Unknown",
                       title: post.stressorName ?? post.title ?? "",
@@ -389,10 +390,18 @@ class _HighlightCardCarouselState extends State<HighlightCardCarousel> {
 }
 
 /// ---------- FEED TILE ----------
-class FeedTile extends StatelessWidget {
+class FeedTile extends StatefulWidget {
+    final String postId;
   final FeedItem item;
-  const FeedTile({super.key, required this.item});
+  const FeedTile({super.key, 
+   required this.postId,
+  required this.item});
 
+  @override
+  State<FeedTile> createState() => _FeedTileState();
+}
+
+class _FeedTileState extends State<FeedTile> {
   String timeAgo(DateTime dt) {
     final diff = DateTime.now().difference(dt);
     if (diff.inDays > 0) return "${diff.inDays}d";
@@ -409,7 +418,16 @@ class FeedTile extends StatelessWidget {
         onTap: () {
           // Navigator.push(context,
           //     MaterialPageRoute(builder: (context) => PostCartDetail()));
-        },
+
+              
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => PostCartDetail(postId: widget.postId),
+          ),
+        );
+      },
+        
         child: Card(
           color: Colors.white,
           margin: const EdgeInsets.symmetric(vertical: 6),
@@ -426,17 +444,17 @@ class FeedTile extends StatelessWidget {
                   children: [
                     GestureDetector(
                           onTap: () {
-                        if (item.userId.isNotEmpty) {
+                        if (widget.item.userId.isNotEmpty) {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => UserProfileScreen(userId: item.userId),
+                              builder: (context) => UserProfileScreen(userId: widget.item.userId),
                             ),
                           );
                         }
                       },
                       child: Image.asset(
-                        item.avatarPng,
+                        widget.item.avatarPng,
                         width: 28,
                         height: 28,
                       ),
@@ -445,17 +463,17 @@ class FeedTile extends StatelessWidget {
                     Expanded(
                       child: GestureDetector(
                             onTap: () {
-                        if (item.userId.isNotEmpty) {
+                        if (widget.item.userId.isNotEmpty) {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => UserProfileScreen(userId: item.userId),
+                              builder: (context) => UserProfileScreen(userId: widget.item.userId),
                             ),
                           );
                         }
                       },
                         child: Text(
-                          item.username,
+                          widget.item.username,
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -465,7 +483,7 @@ class FeedTile extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      item.title,
+                      widget.item.title,
                       style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
@@ -483,7 +501,7 @@ class FeedTile extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(left: 36, right: 8, top: 2),
                   child: Text(
-                    item.snippet,
+                    widget.item.snippet,
                     style: const TextStyle(fontSize: 13, color: Colors.black87),
                   ),
                 ),
@@ -493,7 +511,7 @@ class FeedTile extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 12, right: 8),
                   child: Row(
                     children: [
-                      Text("${item.comments}",
+                      Text("${widget.item.comments}",
                           style: const TextStyle(
                               fontSize: 12, color: Colors.black)),
                       gapW4,
@@ -509,7 +527,7 @@ class FeedTile extends StatelessWidget {
                         height: 12,
                       ),
                       const SizedBox(width: 4),
-                      Text(timeAgo(item.postedAt),
+                      Text(timeAgo(widget.item.postedAt),
                           style: const TextStyle(
                               fontSize: 12, color: Colors.grey)),
                     ],

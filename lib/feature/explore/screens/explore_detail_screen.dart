@@ -224,21 +224,21 @@ class _PostCardState extends State<PostCard> {
     });
   }
 
-final CreateCommentController createCommentController = Get.put(CreateCommentController());
+  final CreateCommentController createCommentController =
+      Get.put(CreateCommentController());
 
-Future<void> _sendComment() async {
-  final reply = _controller.text.trim();
-  if (reply.isEmpty) return;
+  Future<void> _sendComment() async {
+    final reply = _controller.text.trim();
+    if (reply.isEmpty) return;
 
-  await createCommentController.createComment(
-    postId: widget.postId,
-    content: reply,
-  );
+    await createCommentController.createComment(
+      postId: widget.postId,
+      content: reply,
+    );
 
-  _controller.clear();
-  setState(() => _showInput = false);
-}
-
+    _controller.clear();
+    setState(() => _showInput = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -271,7 +271,6 @@ Future<void> _sendComment() async {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        
                         CustomText(
                           text: widget.username,
                           fontSize: 18.sp,
@@ -348,7 +347,8 @@ Future<void> _sendComment() async {
                           suffixIcon: loading
                               ? const Padding(
                                   padding: EdgeInsets.all(12.0),
-                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : IconButton(
                                   icon: const Icon(Icons.send),
@@ -358,8 +358,6 @@ Future<void> _sendComment() async {
                       );
                     }),
                   ],
-                
-                
                 ],
               ),
             ),

@@ -21,7 +21,7 @@ class PostsResponse {
 }
 
 class PostItem {
-  final String id;
+  final String?id;
   final String? userId;
   final String? title;
   final String? stressorId;

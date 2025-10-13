@@ -140,6 +140,8 @@ class _PostCartDetailState extends State<PostCartDetail> {
           ],
         ),
       ),
+    
+    
       body: SingleChildScrollView(
         child: Obx(() {
           if (controller.isLoading.value) {

@@ -7,6 +7,7 @@ import 'package:stress_rant/core/helper/responsive_helper.dart';
 import 'package:stress_rant/core/utils/gap.dart';
 import 'package:stress_rant/feature/follower/controller/follower_controller.dart';
 import 'package:stress_rant/feature/home/controller/fetch_post_controller.dart';
+import 'package:stress_rant/feature/home/screens/post_cart_detail.dart';
 import 'package:stress_rant/feature/home/widgets/shimmer_loader.dart';
 import 'package:stress_rant/feature/profile/controller/update_stress_controller.dart';
 import 'package:stress_rant/feature/profile/screens/edit_profile.dart';
@@ -353,31 +354,40 @@ class MyActivityScreen extends StatelessWidget {
                       return const PostShimmerLoader();
                     }
 
-                    if (fetchPosts.posts.isEmpty) {
-                      return const Center(child: Text("No posts available"));
+                    // ✅ Filter posts by current logged-in user
+                    final currentUserId = fetchProfile
+                        .profileResponse.value?.id; // or your user ID key
+                    final userPosts = fetchPosts.posts
+                        .where((post) => post.userId == currentUserId)
+                        .toList();
+
+                    if (userPosts.isEmpty) {
+                      return const Center(child: Text("No posts by you"));
                     }
 
                     return ListView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: fetchPosts.posts.length,
+                      itemCount: userPosts.length,
                       itemBuilder: (context, index) {
-                        final post = fetchPosts.posts[index];
+                        final post = userPosts[index];
                         return FeedTile(
+                          postId: post.id ?? "",
+                          userId: post.userId ?? "",
                           item: FeedItem(
+                            userId: post.userId ?? "",
                             username: post.username ?? "Unknown",
                             title: post.stressorName ?? post.title ?? "",
                             snippet: post.content ?? "",
                             comments: post.commentsCount,
                             postedAt: DateTime.tryParse(post.createdAt ?? "") ??
                                 DateTime.now(),
-                            avatarPng: "assets/image/image34.png", // fallback
-                            
+                            avatarPng: "assets/image/image34.png",
                           ),
                         );
                       },
                     );
-                  }),
+                  })
                 ],
               ),
 
@@ -390,62 +400,132 @@ class MyActivityScreen extends StatelessWidget {
                     GestureDetector(
                       onTap: () {
                         Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => EditProfile()));
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => EditProfile()),
+                        );
                       },
                       child: Obx(() {
                         final profile = fetchProfile.profileResponse.value;
 
                         if (fetchProfile.isProfileDetailsAvailable.value) {
-                          return CircularProgressIndicator();
+                          return const SizedBox(
+                            height: 105,
+                            width: 105,
+                            child: Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          );
                         }
 
                         if (profile == null) {
-                          return Text("No profile found");
+                          return const SizedBox(
+                            height: 105,
+                            width: 105,
+                            child: Center(
+                              child: Text(
+                                "No profile found",
+                                style:
+                                    TextStyle(color: Colors.grey, fontSize: 14),
+                              ),
+                            ),
+                          );
                         }
+
+                        // ✅ Check if avatar URL is empty or invalid
+                        final avatarUrl = profile.avatar;
+                        final hasValidAvatar =
+                            avatarUrl != null && avatarUrl.isNotEmpty;
 
                         return Container(
                           height: 105.h,
                           width: 105.w,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             shape: BoxShape.circle,
                             color: Color(0xffEEf0f8),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.all(2.0),
                             child: ClipOval(
-                              child: Image.network(
-                                profile.avatar ??
-                                    "https://via.placeholder.com/150",
-                                width: 108.w,
-                                height: 108.h,
-                                fit: BoxFit.cover,
-                              ),
+                              child: hasValidAvatar
+                                  ? Image.network(
+                                      avatarUrl!,
+                                      width: 108.w,
+                                      height: 108.h,
+                                      fit: BoxFit.cover,
+                                      errorBuilder:
+                                          (context, error, stackTrace) {
+                                        return const Center(
+                                          child: Text(
+                                            "No Profile",
+                                            style: TextStyle(
+                                                color: Colors.grey,
+                                                fontSize: 12),
+                                          ),
+                                        );
+                                      },
+                                    )
+                                  : const Center(
+                                      child: Text(
+                                        "No Profile",
+                                        style: TextStyle(
+                                            color: Colors.grey, fontSize: 12),
+                                      ),
+                                    ),
                             ),
                           ),
                         );
                       }),
                     ),
+
                     Positioned(
                       bottom: 7,
                       right: 7,
                       child: GestureDetector(
                         onTap: () {
                           Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => EditProfile()));
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => EditProfile()),
+                          );
                         },
-                        child: Obx(
-                          () => Image.network(
-                            barController.selectedStickerPath.value,
-                            width: 33.w,
-                            height: 33.h,
-                          ),
+                        child: Image.asset(
+                          "assets/image/profileedit.png",
+                          width: 25.w,
+                          height: 25.h,
                         ),
                       ),
+                      //  Obx(
+                      //   () => Image.network(
+                      //     barController.selectedStickerPath.value,
+                      //     width: 33.w,
+                      //     height: 33.h,
+                      //   ),
+                      // ),
                     ),
+
+                    // Positioned(
+                    //   bottom: 7,
+                    //   right: 7,
+                    //   child: GestureDetector(
+                    //     onTap: () {
+                    //       Navigator.push(
+                    //         context,
+                    //         MaterialPageRoute(
+                    //             builder: (context) => EditProfile()),
+                    //       );
+                    //     },
+                    //     child: Obx(
+                    //       () => Image.network(
+                    //         barController.selectedStickerPath.value,
+                    //         width: 33.w,
+                    //         height: 33.h,
+                    //         errorBuilder: (context, error, stackTrace) =>
+                    //             const SizedBox(),
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
                   ],
                 ),
               ),
@@ -483,10 +563,22 @@ class MyActivityScreen extends StatelessWidget {
 }
 
 /// ---------- FEED TILE ----------
-class FeedTile extends StatelessWidget {
+class FeedTile extends StatefulWidget {
   final FeedItem item;
-  const FeedTile({super.key, required this.item});
+  final String postId;
+  final String userId;
 
+  const FeedTile(
+      {super.key,
+      required this.postId,
+      required this.userId,
+      required this.item});
+
+  @override
+  State<FeedTile> createState() => _FeedTileState();
+}
+
+class _FeedTileState extends State<FeedTile> {
   String timeAgo(DateTime dt) {
     final diff = DateTime.now().difference(dt);
     if (diff.inDays > 0) return "${diff.inDays}d";
@@ -501,8 +593,12 @@ class FeedTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: InkWell(
         onTap: () {
-          // Navigator.push(context,
-          //     MaterialPageRoute(builder: (context) => PostCartDetail()));
+    Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => PostCartDetail(postId: widget.postId),
+          ),
+        );
         },
         child: Card(
           color: Colors.white,
@@ -519,14 +615,14 @@ class FeedTile extends StatelessWidget {
                 Row(
                   children: [
                     Image.asset(
-                      item.avatarPng,
+                      widget.item.avatarPng,
                       width: 28,
                       height: 28,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        item.username,
+                        widget.item.username,
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -535,7 +631,7 @@ class FeedTile extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      item.title,
+                      widget.item.title,
                       style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
@@ -553,7 +649,7 @@ class FeedTile extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(left: 36, right: 8, top: 2),
                   child: Text(
-                    item.snippet,
+                    widget.item.snippet,
                     style: const TextStyle(fontSize: 13, color: Colors.black87),
                   ),
                 ),
@@ -563,7 +659,7 @@ class FeedTile extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 12, right: 8),
                   child: Row(
                     children: [
-                      Text("${item.comments}",
+                      Text("${widget.item.comments}",
                           style: const TextStyle(
                               fontSize: 12, color: Colors.black)),
                       gapW4,
@@ -579,7 +675,7 @@ class FeedTile extends StatelessWidget {
                         height: 12,
                       ),
                       const SizedBox(width: 4),
-                      Text(timeAgo(item.postedAt),
+                      Text(timeAgo(widget.item.postedAt),
                           style: const TextStyle(
                               fontSize: 12, color: Colors.grey)),
                     ],
@@ -596,6 +692,7 @@ class FeedTile extends StatelessWidget {
 
 /// ---------- MOCK DATA ----------
 class FeedItem {
+  final String userId;
   final String username;
   final String title;
   final String snippet;
@@ -604,6 +701,7 @@ class FeedItem {
   final String avatarPng; // ✅ ab PNG ka path hoga
 
   FeedItem({
+    required this.userId,
     required this.username,
     required this.title,
     required this.snippet,
