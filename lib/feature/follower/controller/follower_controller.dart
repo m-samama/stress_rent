@@ -3,14 +3,18 @@ import 'package:get/get.dart';
 import 'package:stress_rant/core/helper/sheared_prefarences_helper.dart';
 import 'package:stress_rant/core/network_caller/service/service.dart';
 import 'package:stress_rant/core/network_caller/utils/utils.dart';
-import 'dart:convert';
-import 'package:get/get.dart';
+
 import 'package:flutter/material.dart';
 import 'package:stress_rant/feature/profile/model/get_profile_modal.dart';
 
 class FollowController extends GetxController {
+  /// Stores which users are followed (userId: true/false)
   final RxMap<String, bool> followStatus = <String, bool>{}.obs;
+
+  /// SharedPreferences helper for caching follow state
   final SharedPreferencesHelper _helper = SharedPreferencesHelper();
+
+  /// Loading indicator
   final RxBool isLoading = false.obs;
 
   @override
@@ -19,18 +23,22 @@ class FollowController extends GetxController {
     _loadFollowStatus();
   }
 
+  /// Check if user is followed or not
   bool isFollowing(String userId) {
     return followStatus[userId] ?? false;
   }
 
+  /// Load saved follow state from local storage
   Future<void> _loadFollowStatus() async {
     await _helper.init();
     final savedFollowStatus = _helper.getString('followStatus');
     if (savedFollowStatus != null) {
-      followStatus.addAll(Map<String, bool>.from(jsonDecode(savedFollowStatus)));
+      followStatus
+          .addAll(Map<String, bool>.from(jsonDecode(savedFollowStatus)));
     }
   }
 
+  /// Save follow state to local storage
   Future<void> _saveFollowStatus() async {
     await _helper.setString('followStatus', jsonEncode(followStatus));
   }
@@ -52,7 +60,7 @@ class FollowController extends GetxController {
         body: {}, // empty body
       );
 
-      print("📩 Response: ${response.responseData}");
+      print("📩 Follow API Response: ${response.responseData}");
 
       if (response.isSuccess &&
           (response.statusCode == 200 || response.statusCode == 201)) {
@@ -113,7 +121,7 @@ class FollowController extends GetxController {
         token: token,
       );
 
-      print("📩 Response: ${response.responseData}");
+      print("📩 Unfollow API Response: ${response.responseData}");
 
       if (response.isSuccess && response.statusCode == 200) {
         followStatus[userId] = false;

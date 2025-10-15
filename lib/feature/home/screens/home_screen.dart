@@ -108,7 +108,6 @@ class HomeScreen extends StatelessWidget {
 
             /// Highlight Carousel
             const HighlightCardCarousel(),
-            // const SizedBox(height: 10),
 
             /// Header
             Padding(
@@ -137,15 +136,6 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
             ),
-            // const SizedBox(height: 10),
-
-            /// Feed List
-            // ...mockFeed.map((item) {
-            //   return FeedTile(
-            //     item: item,
-            //     timeAgoText: timeAgo(item.postedAt),
-            //   );
-            // }).toList(),
 
             Obx(() {
               if (fetchPosts.isLoading.value) {
@@ -163,7 +153,7 @@ class HomeScreen extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final post = fetchPosts.posts[index];
                   return FeedTile(
-                  postId: post.id ?? "",
+                    postId: post.id ?? "",
                     item: FeedItem(
                       username: post.username ?? "Unknown",
                       title: post.stressorName ?? post.title ?? "",
@@ -172,7 +162,7 @@ class HomeScreen extends StatelessWidget {
                       postedAt: DateTime.tryParse(post.createdAt ?? "") ??
                           DateTime.now(),
                       avatarPng: "assets/image/image34.png", // fallback
-                       userId: post.userId ?? "",
+                      userId: post.userId ?? "",
                     ),
                   );
                 },
@@ -391,11 +381,9 @@ class _HighlightCardCarouselState extends State<HighlightCardCarousel> {
 
 /// ---------- FEED TILE ----------
 class FeedTile extends StatefulWidget {
-    final String postId;
+  final String postId;
   final FeedItem item;
-  const FeedTile({super.key, 
-   required this.postId,
-  required this.item});
+  const FeedTile({super.key, required this.postId, required this.item});
 
   @override
   State<FeedTile> createState() => _FeedTileState();
@@ -416,18 +404,13 @@ class _FeedTileState extends State<FeedTile> {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: InkWell(
         onTap: () {
-          // Navigator.push(context,
-          //     MaterialPageRoute(builder: (context) => PostCartDetail()));
-
-              
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => PostCartDetail(postId: widget.postId),
-          ),
-        );
-      },
-        
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => PostCartDetail(postId: widget.postId),
+            ),
+          );
+        },
         child: Card(
           color: Colors.white,
           margin: const EdgeInsets.symmetric(vertical: 6),
@@ -443,12 +426,13 @@ class _FeedTileState extends State<FeedTile> {
                 Row(
                   children: [
                     GestureDetector(
-                          onTap: () {
+                      onTap: () {
                         if (widget.item.userId.isNotEmpty) {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => UserProfileScreen(userId: widget.item.userId),
+                              builder: (context) =>
+                                  UserProfileScreen(userId: widget.item.userId),
                             ),
                           );
                         }
@@ -462,16 +446,17 @@ class _FeedTileState extends State<FeedTile> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: GestureDetector(
-                            onTap: () {
-                        if (widget.item.userId.isNotEmpty) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => UserProfileScreen(userId: widget.item.userId),
-                            ),
-                          );
-                        }
-                      },
+                        onTap: () {
+                          if (widget.item.userId.isNotEmpty) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => UserProfileScreen(
+                                    userId: widget.item.userId),
+                              ),
+                            );
+                          }
+                        },
                         child: Text(
                           widget.item.username,
                           style: const TextStyle(
@@ -549,8 +534,8 @@ class FeedItem {
   final String snippet;
   final int comments;
   final DateTime postedAt;
-  final String avatarPng; // ✅ ab PNG ka path hoga
-   final String userId;
+  final String avatarPng; 
+  final String userId;
 
   FeedItem({
     required this.username,
@@ -559,7 +544,7 @@ class FeedItem {
     required this.comments,
     required this.postedAt,
     required this.avatarPng,
-     required this.userId, 
+    required this.userId,
   });
 }
 
@@ -572,7 +557,7 @@ final List<FeedItem> mockFeed = [
     comments: 22,
     postedAt: DateTime.now().subtract(const Duration(hours: 1)),
     avatarPng: "assets/image/image34.png",
-     userId: "user_123",
+    userId: "user_123",
   ),
   FeedItem(
     username: "hp990",
@@ -581,7 +566,7 @@ final List<FeedItem> mockFeed = [
     comments: 13,
     postedAt: DateTime.now().subtract(const Duration(hours: 2)),
     avatarPng: "assets/image/image23.png",
-     userId: "user_123",
+    userId: "user_123",
   ),
   FeedItem(
     username: "landyy5444",
@@ -590,7 +575,7 @@ final List<FeedItem> mockFeed = [
     comments: 24,
     postedAt: DateTime.now().subtract(const Duration(hours: 2)),
     avatarPng: "assets/image/image24.png",
-     userId: "user_123",
+    userId: "user_123",
   ),
   FeedItem(
     username: "boatwithme3",
@@ -599,7 +584,7 @@ final List<FeedItem> mockFeed = [
     comments: 31,
     postedAt: DateTime.now().subtract(const Duration(hours: 2)),
     avatarPng: "assets/image/image25.png",
-     userId: "user_123",
+    userId: "user_123",
   ),
   FeedItem(
     username: "clark63",
@@ -608,7 +593,7 @@ final List<FeedItem> mockFeed = [
     comments: 31,
     postedAt: DateTime.now().subtract(const Duration(hours: 2)),
     avatarPng: "assets/image/image26.png",
-     userId: "user_123",
+    userId: "user_123",
   ),
 ];
 

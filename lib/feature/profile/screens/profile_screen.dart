@@ -712,7 +712,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           );
                         }
 
-                        // ✅ Check if avatar URL is empty or invalid
                         final avatarUrl = profile.avatar;
                         final hasValidAvatar =
                             avatarUrl != null && avatarUrl.isNotEmpty;
@@ -729,7 +728,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             child: ClipOval(
                               child: hasValidAvatar
                                   ? Image.network(
-                                      avatarUrl!,
+                                      avatarUrl,
                                       width: 108.w,
                                       height: 108.h,
                                       fit: BoxFit.cover,
@@ -809,8 +808,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
               ),
-          
-          
             ],
           ),
         ),

@@ -11,10 +11,8 @@ import 'package:stress_rant/feature/home/screens/post_cart_detail.dart';
 import 'package:stress_rant/feature/home/widgets/shimmer_loader.dart';
 import 'package:stress_rant/feature/profile/controller/update_stress_controller.dart';
 import 'package:stress_rant/feature/profile/screens/edit_profile.dart';
-import '../../../core/components/custom_button.dart';
-import '../../../core/components/custom_outline_button.dart';
+
 import '../../../core/components/custom_text.dart';
-import '../../../core/components/custom_title_text.dart';
 import '../../../core/utils/app_colors.dart';
 import '../../auth/controller/gender_dropdown_controller.dart';
 import '../../auth/controller/stressor_icon_controller.dart';
@@ -37,38 +35,6 @@ class MyActivityScreen extends StatelessWidget {
   final updateProfileIconStyle = Get.put(UpdateStressController());
   final fetchPosts = Get.put(FetchPostController());
 
-  final List<String> fakeStressorNames = [
-    "Work",
-    "Health",
-    "Family",
-    "Finance",
-    "Relationships",
-    "Sleep",
-    "Study",
-    "Commute",
-    "Loneliness",
-    "Anxiety",
-    "Diet",
-    "Exercise",
-    "Social Media",
-    "Kids",
-    "Career",
-    "Time Management",
-    "Household",
-    "Pressure",
-    "Hormones",
-    "Ambition",
-    "Grief",
-    "Addiction",
-    "Performance",
-    "Uncertainty",
-    "Self-Esteem",
-    "Isolation",
-    "Overthinking",
-    "Financial Goals",
-    "Deadlines",
-    "Change",
-  ];
   final followController = Get.put(FollowController());
   final profileUserId = "user_id_here";
   @override
@@ -168,8 +134,8 @@ class MyActivityScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(right: 16.0),
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         Obx(() {
                           final profile = fetchProfile.profileResponse.value;
@@ -212,7 +178,6 @@ class MyActivityScreen extends StatelessWidget {
                     ),
                   ),
 
-                  gapH8,
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: Row(
@@ -302,92 +267,101 @@ class MyActivityScreen extends StatelessWidget {
                         //           borderRadius: 6.r,
                         //         );
                         // }),
-                        Column(
-                          children: [
-                            Row(
-                              children: [
-                                CustomButton(
-                                  onTap: () async {
-                                    await followController
-                                        .followUser(profileUserId);
-                                  },
-                                  text: "Follow",
-                                  width: 85.w,
-                                  height: 35.h,
-                                  textFontSize: 13,
-                                  textFontWeight: FontWeight.w400,
-                                  borderRadius: 6.r,
-                                ),
-                                gapW8,
-                                CustomOutlineButton(
-                                  text: "Message",
-                                  width: 90.w,
-                                  height: 35.h,
-                                  textFontSize: 13,
-                                  borderRadius: 6.r,
-                                  textFontWeight: FontWeight.w400,
-                                  color: const Color(0xff29605E),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
+                        // Column(
+                        //   children: [
+                        //     Row(
+                        //       children: [
+                        //         CustomButton(
+                        //           onTap: () async {
+                        //             await followController
+                        //                 .followUser(profileUserId);
+                        //           },
+                        //           text: "Follow",
+                        //           width: 85.w,
+                        //           height: 35.h,
+                        //           textFontSize: 13,
+                        //           textFontWeight: FontWeight.w400,
+                        //           borderRadius: 6.r,
+                        //         ),
+                        //         gapW8,
+                        //         CustomOutlineButton(
+                        //           text: "Message",
+                        //           width: 90.w,
+                        //           height: 35.h,
+                        //           textFontSize: 13,
+                        //           borderRadius: 6.r,
+                        //           textFontWeight: FontWeight.w400,
+                        //           color: const Color(0xff29605E),
+                        //         ),
+                        //       ],
+                        //     ),
+                        //   ],
+                        // ),
                       ],
                     ),
                   ),
 
-                  SizedBox(
-                    height: 8.h,
-                  ),
+                  gapH32,
 
-                  CustomTitleText(
-                    title: "Recent Activity",
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primaryColor,
-                    padding: EdgeInsets.only(
-                        bottom: 8.0, top: 8.0, left: width / 2.1),
-                  ),
+                  // CustomTitleText(
+                  //   title: "Recent Activity",
+                  //   fontSize: 20.sp,
+                  //   fontWeight: FontWeight.w600,
+                  //   color: AppColors.primaryColor,
+                  //   padding:
+                  //       EdgeInsets.only(bottom: 0, top: 8.0, left: width / 2.1),
+                  // ),
 
-                  Obx(() {
-                    if (fetchPosts.isLoading.value) {
-                      return const PostShimmerLoader();
-                    }
+                  Column(
+                    children: [
+                      CustomText(
+                        text: "Recent Activity",
+                        fontSize: 20.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primaryColor,
+                      ),
+                      Obx(() {
+                        if (fetchPosts.isLoading.value) {
+                          return const PostShimmerLoader();
+                        }
 
-                    // ✅ Filter posts by current logged-in user
-                    final currentUserId = fetchProfile
-                        .profileResponse.value?.id; // or your user ID key
-                    final userPosts = fetchPosts.posts
-                        .where((post) => post.userId == currentUserId)
-                        .toList();
+                        final currentUserId =
+                            fetchProfile.profileResponse.value?.id;
+                        final userPosts = fetchPosts.posts
+                            .where((post) => post.userId == currentUserId)
+                            .toList();
 
-                    if (userPosts.isEmpty) {
-                      return const Center(child: Text("No posts by you"));
-                    }
+                        if (userPosts.isEmpty) {
+                          return const Center(child: Text("No posts by you"));
+                        }
 
-                    return ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: userPosts.length,
-                      itemBuilder: (context, index) {
-                        final post = userPosts[index];
-                        return FeedTile(
-                          postId: post.id ?? "",
-                          userId: post.userId ?? "",
-                          item: FeedItem(
-                            userId: post.userId ?? "",
-                            username: post.username ?? "Unknown",
-                            title: post.stressorName ?? post.title ?? "",
-                            snippet: post.content ?? "",
-                            comments: post.commentsCount,
-                            postedAt: DateTime.tryParse(post.createdAt ?? "") ??
-                                DateTime.now(),
-                            avatarPng: "assets/image/image34.png",
-                          ),
+                        return ListView.builder(
+                          padding: EdgeInsets.zero,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: userPosts.length,
+                          itemBuilder: (context, index) {
+                            final post = userPosts[index];
+                            return FeedTile(
+                              postId: post.id ?? "",
+                              userId: post.userId ?? "",
+                              item: FeedItem(
+                                userId: post.userId ?? "",
+                                username: post.username ?? "Unknown",
+                                title: post.stressorName ?? post.title ?? "",
+                                snippet: post.content ?? "",
+                                comments: post.commentsCount,
+                                postedAt:
+                                    DateTime.tryParse(post.createdAt ?? "") ??
+                                        DateTime.now(),
+                                avatarPng: "assets/image/image34.png",
+                              ),
+                            );
+                          },
                         );
-                      },
-                    );
-                  })
+                      }),
+                    ],
+                  )
                 ],
               ),
 
@@ -449,7 +423,7 @@ class MyActivityScreen extends StatelessWidget {
                             child: ClipOval(
                               child: hasValidAvatar
                                   ? Image.network(
-                                      avatarUrl!,
+                                      avatarUrl,
                                       width: 108.w,
                                       height: 108.h,
                                       fit: BoxFit.cover,
@@ -593,12 +567,12 @@ class _FeedTileState extends State<FeedTile> {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: InkWell(
         onTap: () {
-    Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => PostCartDetail(postId: widget.postId),
-          ),
-        );
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => PostCartDetail(postId: widget.postId),
+            ),
+          );
         },
         child: Card(
           color: Colors.white,

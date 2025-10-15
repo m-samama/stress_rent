@@ -1,86 +1,3 @@
-// class UsersProfileResponse {
-//   final int status;
-//   final String message;
-//   final UsersProfile? data;
-
-//   UsersProfileResponse({
-//     required this.status,
-//     required this.message,
-//     required this.data,
-//   });
-
-//   factory UsersProfileResponse.fromJson(Map<String, dynamic> json) {
-//     return UsersProfileResponse(
-//       status: json['status'] ?? 0,
-//       message: json['message'] ?? '',
-//       data: json['data'] != null ? UsersProfile.fromJson(json['data']) : null,
-//     );
-//   }
-// }
-
-// class UsersProfile {
-//   final String id;
-//   final String username;
-//   final String? email;
-//   final String? avatar;
-//   final String? bio;
-//   final String? location;
-//   final String? phoneNo;
-//   final String? dob;
-//   final String createdAt;
-//   final Stat? stats;
-
-//   UsersProfile({
-//     required this.id,
-//     required this.username,
-//     this.email,
-//     this.avatar,
-//     this.bio,
-//     this.location,
-//     this.phoneNo,
-//     this.dob,
-//     required this.createdAt,
-//     this.stats,
-//   });
-
-//   factory UsersProfile.fromJson(Map<String, dynamic> json) {
-//     return UsersProfile(
-//       id: json['id'] ?? '',
-//       username: json['username'] ?? '',
-//       email: json['email'],
-//       avatar: json['avatar'],
-//       bio: json['bio'],
-//       location: json['location'],
-//       phoneNo: json['phoneNo'],
-//       dob: json['dob'],
-//       createdAt: json['created_at'] ?? '',
-//       stats: json['stats'] != null ? Stat.fromJson(json['stats']) : null,
-//     );
-//   }
-// }
-
-// class Stat {
-//   final int followers;
-//   final int following;
-//   final int posts;
-
-//   Stat({
-//     required this.followers,
-//     required this.following,
-//     required this.posts,
-//   });
-
-//   factory Stat.fromJson(Map<String, dynamic> json) {
-//     return Stat(
-//       followers: json['followers'] ?? 0,
-//       following: json['following'] ?? 0,
-//       posts: json['posts'] ?? 0,
-//     );
-//   }
-// }
-
-
-
 class UsersProfileResponse {
   final int? status;
   final String? message;
@@ -152,10 +69,9 @@ class UsersProfile {
               ?.map((e) => UserFollower.fromJson(e))
               .toList() ??
           [],
-      posts: (json['posts'] as List?)
-              ?.map((e) => UserPost.fromJson(e))
-              .toList() ??
-          [],
+      posts:
+          (json['posts'] as List?)?.map((e) => UserPost.fromJson(e)).toList() ??
+              [],
     );
   }
 }
@@ -268,7 +184,8 @@ class UserPost {
 }
 
 //////////////////////////////////////
-
+///
+///
 class FollowResponse1 {
   final int status;
   final String message;
@@ -287,6 +204,14 @@ class FollowResponse1 {
       data: json['data'] != null ? FollowData.fromJson(json['data']) : null,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'status': status,
+      'message': message,
+      'data': data?.toJson(),
+    };
+  }
 }
 
 class FollowData {
@@ -295,11 +220,43 @@ class FollowData {
   FollowData({required this.followId});
 
   factory FollowData.fromJson(Map<String, dynamic> json) {
-    return FollowData(
-      followId: json['followId'] ?? '',
-    );
+    return FollowData(followId: json['followId'] ?? '');
+  }
+
+  Map<String, dynamic> toJson() {
+    return {'followId': followId};
   }
 }
 
 
+// class FollowResponse1 {
+//   final int status;
+//   final String message;
+//   final FollowData? data;
 
+//   FollowResponse1({
+//     required this.status,
+//     required this.message,
+//     this.data,
+//   });
+
+//   factory FollowResponse1.fromJson(Map<String, dynamic> json) {
+//     return FollowResponse1(
+//       status: json['status'] ?? 0,
+//       message: json['message'] ?? '',
+//       data: json['data'] != null ? FollowData.fromJson(json['data']) : null,
+//     );
+//   }
+// }
+
+// class FollowData {
+//   final String followId;
+
+//   FollowData({required this.followId});
+
+//   factory FollowData.fromJson(Map<String, dynamic> json) {
+//     return FollowData(
+//       followId: json['followId'] ?? '',
+//     );
+//   }
+// }

@@ -19,17 +19,17 @@ class UsersProfileResponse2 {
 }
 
 class UsersProfile2 {
-  final String id;
-  final String username;
-  final String email;
-  final String avatar;
-  final String bio;
-  final String location;
-  final String phoneNo;
-  final String dob;
-  final String createdAt;
-  final UserStats2 stats;
-  final bool isFollowing;
+  final String? id;
+  final String? username;
+  final String? email;
+  final String? avatar;
+  final String? bio;
+  final String? location;
+  final String? phoneNo;
+  final String? dob;
+  final String? createdAt;
+  final UserStats2? stats;
+  final bool? isFollowing;
   final List<UserPost2> posts;
 
   UsersProfile2({
