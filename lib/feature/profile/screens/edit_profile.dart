@@ -1,13 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:stress_rant/core/components/custom_button.dart';
 import 'package:stress_rant/core/helper/responsive_helper.dart';
 import 'package:stress_rant/core/utils/gap.dart';
 import 'package:stress_rant/feature/profile/controller/update_stress_controller.dart';
 import 'package:stress_rant/feature/profile/screens/add.dart';
+import 'package:stress_rant/feature/profile/screens/profile_screen.dart';
 import '../../../core/components/custom_text.dart';
 import '../../../core/components/custom_title_text.dart';
 import '../../../core/utils/app_colors.dart';
@@ -19,15 +22,65 @@ import '../controller/profile_bar_controller.dart';
 import '../controller/profile_controller.dart';
 import '../controller/progress_controller.dart';
 
-class EditProfile extends StatelessWidget {
-  final progressController = Get.find<ProgressController>();
+class EditProfile extends StatefulWidget {
+  @override
+  State<EditProfile> createState() => _EditProfileState();
+}
 
+class _EditProfileState extends State<EditProfile> {
+  @override
+  void initState() {
+    super.initState();
+    final fetchProfile = Get.find<FetchProfileController>();
+
+    ever(fetchProfile.profileResponse, (profile) {
+      if (profile != null) {
+        usernameController.text = profile.username ?? '';
+        postController.text = profile.latestPost ?? '';
+        bioController.text = profile.bio ?? '';
+        setState(() {});
+      }
+    });
+
+    final profile = fetchProfile.profileResponse.value;
+    if (profile != null) {
+      usernameController.text = profile.username ?? '';
+      postController.text = profile.latestPost ?? '';
+      bioController.text = profile.bio ?? '';
+    }
+  }
+
+  Future<File?> pickImageFromGallery() async {
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? picked = await picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80, // compression for faster upload
+      );
+      if (picked != null) {
+        return File(picked.path);
+      } else {
+        Get.snackbar("Cancelled", "No image selected");
+        return null;
+      }
+    } catch (e) {
+      Get.snackbar("Error", "Failed to pick image: $e");
+      return null;
+    }
+  }
+
+  final progressController = Get.find<ProgressController>();
   final controller = Get.find<ChangeProfileController>();
   final profileController = Get.find<ProfileController>();
   final iconController = Get.find<IconStyleDropdownController>();
   final barController = Get.put(BarController());
+
+  //////////////////////////////////////////////////
   final fetchProfile = Get.put(FetchProfileController());
+
   final fetchIcons = Get.put(StressorIconController());
+
+  /////////////////////EDIT PROFILE CONTROLLER UPDATE API////////////////
   final updateProfileIconStyle = Get.put(UpdateStressController());
 
   InputDecoration _inputDecoration(String label, IconData icon) {
@@ -135,14 +188,6 @@ class EditProfile extends StatelessWidget {
                                 },
                                 child: Row(
                                   children: [
-                                    Image.asset(
-                                      "assets/icons/edit.png",
-                                      height: 25.h,
-                                      width: 25.w,
-                                    ),
-                                    SizedBox(
-                                      width: 8.w,
-                                    ),
                                     GestureDetector(
                                       onTap: () {
                                         controller.updateIndex(2);
@@ -189,9 +234,11 @@ class EditProfile extends StatelessWidget {
                               _inputDecoration("Username", Icons.person),
                         ),
                         const SizedBox(height: 15),
-                        Text("Latest Post",
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 12)),
+                        Text(
+                          "Latest Post",
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 12),
+                        ),
                         const SizedBox(height: 6),
                         TextField(
                           controller: postController,
@@ -199,9 +246,11 @@ class EditProfile extends StatelessWidget {
                               _inputDecoration("Latest Post", Icons.article),
                         ),
                         const SizedBox(height: 15),
-                        const Text("Bio",
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 12)),
+                        const Text(
+                          "Bio",
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 12),
+                        ),
                         const SizedBox(height: 6),
                         _bioField(),
                       ],
@@ -209,135 +258,112 @@ class EditProfile extends StatelessWidget {
                   ),
 
                   //* Interest & Goals
-                  interestAndGoals(),
+                  InterestAndGoals(),
 
-                  SizedBox(
-                    height: 110.h,
-                  ),
                   Padding(
                     padding: const EdgeInsets.all(12.0),
                     child: CustomButton(
-                        onTap: () {
+                        onTap: () async {
                           final updateCtrl = Get.find<UpdateStressController>();
+                          final fetchProfile =
+                              Get.find<FetchProfileController>();
+                          final uploadAvatar =
+                              Get.find<UploadAvatarController>();
+
+                          final currentAvatar = uploadAvatar
+                                  .avatarUrl.value.isNotEmpty
+                              ? uploadAvatar.avatarUrl.value
+                              : (fetchProfile.profileResponse.value?.avatar ??
+                                  '');
 
                           updateCtrl.username.text = usernameController.text;
+                          updateCtrl.postController.text = postController.text;
                           updateCtrl.bio.text = bioController.text;
-                          updateCtrl.avatar.text =
-                              "https://example.com/avatar.jpg";
+                          updateCtrl.avatar.text = currentAvatar;
 
-                          updateCtrl.updateStressIconStyle();
+                          await updateCtrl.updateStressIconStyle();
+
+                          await fetchProfile.fetchProfileDetails();
+                          await Future.delayed(
+                              const Duration(milliseconds: 300));
+
+                          Get.offAll(() => ProfileScreen());
                         },
                         text: "Save"),
                   ),
-                  // ElevatedButton(
-                  //     onPressed: () {
-                  //       final updateCtrl = Get.find<UpdateStressController>();
 
-                  //       updateCtrl.username.text = usernameController.text;
-                  //       updateCtrl.bio.text = bioController.text;
-                  //       updateCtrl.avatar.text =
-                  //           "https://example.com/avatar.jpg";
-
-                  //       updateCtrl.updateStressIconStyle();
-                  //     },
-                  //     child:
-
-                  //     //  Text("Update Profile"),
-                  //     ),
                   gapH20,
                 ],
               ),
 
               //* Profile Picture
-
-              //* Profile Picture
               Positioned(
                 left: 150,
                 top: responsiveHelper.responseTop(),
-                child: Stack(
-                  children: [
-                    Container(
-                      height: 105.h,
-                      width: 105.w,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(0xffEEf0f8),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(2.0),
-                        child: ClipOval(
-                          child: Image.asset(
-                            "assets/image/profile_picture.png",
-                            width: 108.w,
-                            height: 108.h,
-                          ),
+                child: GetX<UploadAvatarController>(
+                  init: UploadAvatarController(),
+                  builder: (uploadCtrl) {
+                    // ignore: unused_local_variable
+                    final profile = fetchProfile.profileResponse.value;
+
+                    return Obx(() {
+                      final profile = fetchProfile.profileResponse.value;
+
+                      return GestureDetector(
+                        onTap: () async {
+                          File? file = await pickImageFromGallery();
+                          if (file != null) {
+                            await Get.find<UploadAvatarController>()
+                                .uploadAvatar(file);
+                          }
+                        },
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Container(
+                              height: 105.h,
+                              width: 105.w,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Color(0xffEEf0f8),
+                              ),
+                              child: ClipOval(
+                                child: profile?.avatar != null
+                                    ? Image.network(
+                                        profile!.avatar!,
+                                        fit: BoxFit.cover,
+                                        width: 108.w,
+                                        height: 108.h,
+                                        errorBuilder: (_, __, ___) =>
+                                            Image.asset(
+                                          "assets/image/profile_picture.png",
+                                          width: 108.w,
+                                          height: 108.h,
+                                        ),
+                                      )
+                                    : Image.asset(
+                                        "assets/image/profile_picture.png",
+                                        width: 108.w,
+                                        height: 108.h,
+                                      ),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 7,
+                              right: 7,
+                              child: Image.asset(
+                                "assets/image/profileedit.png",
+                                width: 25.w,
+                                height: 25.h,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ),
-                    Positioned(
-                      bottom: 7,
-                      right: 7,
-                      child: Image.asset(
-                        "assets/image/profileedit.png",
-                        width: 25.w,
-                        height: 25.h,
-                      ),
-                      //  Obx(
-                      //   () => Image.network(
-                      //     barController.selectedStickerPath.value,
-                      //     width: 33.w,
-                      //     height: 33.h,
-                      //   ),
-                      // ),
-                    ),
-                
-                
-                  ],
+                      );
+                    });
+                  },
                 ),
               ),
-
-              // Positioned(
-              //   left: 150,
-              //   top: responsiveHelper.responseTop(),
-              //   child: Stack(
-              //     children: [
-              //       Container(
-              //         height: 105.h,
-              //         width: 105.w,
-              //         decoration: BoxDecoration(
-              //           shape: BoxShape.circle,
-              //           color: Color(0xffEEf0f8),
-              //         ),
-              //         child: Padding(
-              //           padding: const EdgeInsets.all(2.0),
-              //           child: ClipOval(
-              //             child: Image.asset(
-              //               "assets/image/profile_picture.png",
-              //               width: 108.w,
-              //               height: 108.h,
-              //             ),
-              //           ),
-              //         ),
-              //       ),
-              //       Positioned(
-              //         bottom: 7,
-              //         right: 7,
-              //         child: GestureDetector(
-              //           onTap: () {
-              //             debugPrint("You have pressed on the image");
-              //           },
-              //           child: Obx(
-              //             () => Image.asset(
-              //               "assets/image/profileedit.png",
-              //               width: 25.w,
-              //               height: 25.h,
-              //             ),
-              //           ),
-              //         ),
-              //       ),
-              //     ],
-              //   ),
-              // ),
             ],
           ),
         ),
@@ -382,213 +408,303 @@ class EditProfile extends StatelessWidget {
   }
 }
 
-class interestAndGoals extends StatefulWidget {
-  const interestAndGoals({super.key});
+class InterestAndGoals extends StatefulWidget {
+  const InterestAndGoals({super.key});
 
   @override
-  State<interestAndGoals> createState() => _interestAndGoalsState();
+  State<InterestAndGoals> createState() => _InterestAndGoalsState();
 }
 
-class _interestAndGoalsState extends State<interestAndGoals> {
+class _InterestAndGoalsState extends State<InterestAndGoals> {
+  final fetchProfile = Get.put(FetchProfileController());
+
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              CustomTitleText(
-                title: "What gives me joy",
-                color: AppColors.primaryColor,
-                padding: EdgeInsets.only(bottom: 8.0, top: 8.0),
-              ),
-              Container(
-                width: 180.w,
-                height: 140.h,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(6.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      // Adjust shadow color
-                      blurRadius: 1,
-                      // Spread of blur
-                      spreadRadius: 1,
-                      // Spread of shadow
-                      offset: Offset(2, 2), // X and Y offset
-                    )
-                  ],
+      child: Obx(() {
+        // ✅ Agar loading chal rahi ho
+        if (fetchProfile.isProfileDetailsAvailable.value) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final user = fetchProfile.profileResponse.value;
+        if (user == null) {
+          return const Center(child: Text("No profile data found"));
+        }
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            /// 🟩 JOY SECTION
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                CustomTitleText(
+                  title: "What gives me joy",
+                  color: AppColors.primaryColor,
+                  padding: const EdgeInsets.only(bottom: 8.0, top: 8.0),
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CustomText(
-                          text: "Family Time",
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CustomText(
-                          text: "Skating",
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CustomText(
-                          text: "Reading",
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CustomText(
-                          text: "Gardening",
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => JoySelectionScreen()));
-                        },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                Container(
+                  width: 180.w,
+                  height: 180.h,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(6.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 1,
+                        spreadRadius: 1,
+                        offset: const Offset(2, 2),
+                      ),
+                    ],
+                  ),
+                  child: user.joyItems != null && user.joyItems!.isNotEmpty
+                      ? Column(
                           children: [
-                            Icon(
-                              Icons.add,
-                              size: 15,
-                              color: AppColors.primaryColor,
+                            Expanded(
+                              child: ListView.builder(
+                                physics: const NeverScrollableScrollPhysics(),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 6),
+                                itemCount: user.joyItems!.length.clamp(0, 4),
+                                itemBuilder: (context, index) {
+                                  final joy = user.joyItems![index];
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 4.0),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Flexible(
+                                          child: CustomText(
+                                            text: joy.name ?? '',
+                                            fontSize: 15.sp,
+                                            fontWeight: FontWeight.w400,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
-                            CustomText(
-                              text: "Add",
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.w400,
-                              color: AppColors.primaryColor,
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => JoySelectionScreen(),
+                                  ),
+                                );
+                              },
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 4.0),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.add,
+                                        size: 15,
+                                        color: AppColors.primaryColor),
+                                    CustomText(
+                                      text: "Add",
+                                      fontSize: 15.sp,
+                                      fontWeight: FontWeight.w400,
+                                      color: AppColors.primaryColor,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ],
+                        )
+                      : Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                "No joy items found",
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          JoySelectionScreen(),
+                                    ),
+                                  );
+                                },
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 6.0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.add,
+                                          size: 15,
+                                          color: AppColors.primaryColor),
+                                      CustomText(
+                                        text: "Add",
+                                        fontSize: 15.sp,
+                                        fontWeight: FontWeight.w400,
+                                        color: AppColors.primaryColor,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
+                ),
+              ],
+            ),
+
+            /// 🟥 STRESSORS SECTION
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                CustomTitleText(
+                  title: "Stressors",
+                  color: AppColors.primaryColor,
+                  padding: const EdgeInsets.only(bottom: 8.0, top: 8.0),
+                ),
+                Container(
+                  width: 180.w,
+                  height: 180.h,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(6.r),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 1,
+                        spreadRadius: 1,
+                        offset: const Offset(2, 2),
                       ),
-                    ),
-                  ],
-                ),
-              )
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              CustomTitleText(
-                title: "Stressors",
-                color: AppColors.primaryColor,
-                padding: EdgeInsets.only(bottom: 8.0, top: 8.0),
-              ),
-              Container(
-                width: 180.w,
-                height: 140.h,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(6.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      // Adjust shadow color
-                      blurRadius: 1,
-                      // Spread of blur
-                      spreadRadius: 1,
-                      // Spread of shadow
-                      offset: Offset(2, 2), // X and Y offset
-                    )
-                  ],
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CustomText(
-                          text: "Family",
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CustomText(
-                          text: "politics",
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CustomText(
-                          text: "Relationships",
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CustomText(
-                          text: "Chronic lllness",
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => JoySelectionScreen()));
-                        },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                    ],
+                  ),
+                  child: user.stressors != null && user.stressors!.isNotEmpty
+                      ? Column(
                           children: [
-                            Icon(
-                              Icons.add,
-                              size: 15,
-                              color: AppColors.primaryColor,
+                            Expanded(
+                              child: ListView.builder(
+                                physics: const NeverScrollableScrollPhysics(),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 6),
+                                itemCount: user.stressors!.length.clamp(0, 4),
+                                itemBuilder: (context, index) {
+                                  final stress = user.stressors![index];
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 4.0),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Flexible(
+                                          child: CustomText(
+                                            text: stress.name ?? '',
+                                            fontSize: 15.sp,
+                                            fontWeight: FontWeight.w400,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
-                            CustomText(
-                              text: "Add",
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.w400,
-                              color: AppColors.primaryColor,
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        StressorsSelectionScreen(),
+                                  ),
+                                );
+                              },
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 4.0),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.add,
+                                        size: 15,
+                                        color: AppColors.primaryColor),
+                                    CustomText(
+                                      text: "Add",
+                                      fontSize: 15.sp,
+                                      fontWeight: FontWeight.w400,
+                                      color: AppColors.primaryColor,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ],
+                        )
+                      : Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                "No stressors found",
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          StressorsSelectionScreen(),
+                                    ),
+                                  );
+                                },
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 6.0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.add,
+                                          size: 15,
+                                          color: AppColors.primaryColor),
+                                      CustomText(
+                                        text: "Add",
+                                        fontSize: 15.sp,
+                                        fontWeight: FontWeight.w400,
+                                        color: AppColors.primaryColor,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ),
-                  ],
                 ),
-              )
-            ],
-          ),
-        ],
-      ),
+              ],
+            ),
+          ],
+        );
+      }),
     );
   }
 }

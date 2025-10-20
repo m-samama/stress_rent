@@ -345,10 +345,23 @@ class ExploreScreen extends StatelessWidget {
                       color: Colors.grey[200],
                     ),
                     alignment: Alignment.center,
-                    child: Text(
-                      stressor.icon ?? "🙂",
-                      style: TextStyle(fontSize: 40.sp),
-                    ),
+                    child: stressor.icon != null && stressor.icon!.isNotEmpty
+                        ? Image.network(
+                            stressor.icon ?? "",
+                            height: 100.h,
+                            width: 100.w,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Icon(Icons.image_not_supported,
+                                  size: 30, color: Colors.grey);
+                            },
+                          )
+                        : const Icon(Icons.image, size: 30, color: Colors.grey),
+
+                    // child: Text(
+                    //   stressor.icon ?? "🙂",
+                    //   style: TextStyle(fontSize: 40.sp),
+                    // ),
                   ),
                 ),
               ),

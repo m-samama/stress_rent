@@ -21,20 +21,29 @@
 // }
 
 class Utils {
-  static const String baseUrl = "https://stressrant.trispacegroup.com/api/v1";
+  static const String baseUrl =
+      "https://stressrantapi.zillowdigital.com/api/v1";
 
   // Auth Endpoints
   static const String singUp = '/auth/register';
   static const String login = '/auth/login';
-  static const String verifyOTP = '/auth/verify-otp';
+
+  static const String verifyOTP = '/auth/verify-otp/';
   static const String sendOtp = '/auth/send-otp';
+
   static const String updateprofile = '/auth/profile';
+  static const String updateprofilepicture = '/auth/upload-avatar';
+  static const String getAlljoy = '/user-interests?type=JOY';
+  static const String getAllstressors = '/user-interests?type=STRESSOR';
+  static const String postStressAndJoy = '/user-interests';
 
   // User Endpoints
   static const String getAllUsers = '/users';
 
   // Stressor Endpoints
   static const String getAllStressorIcon = '/stressor/dropdown';
+// profile stress
+  static const String getAllStressor = '/stress-levels/';
 
   static const String fetchCategories = '/stressor';
 
@@ -48,15 +57,12 @@ class Utils {
 
   static const String comments = '/comments/create';
 
-
   // Profile Endpoints
   static const String fetchProfile = '/profile/my-profile/';
 
   static String userprofile(String userId) => '/users/profile?userId=$userId';
 
-
   // static const String userprofile = '/users/profile?userId=$userId';
-
 
   // Follow Endpoints
   static String follow(String id) => '/follow/create/$id';

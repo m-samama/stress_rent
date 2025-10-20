@@ -9,6 +9,8 @@ import 'package:stress_rant/feature/follower/controller/follower_controller.dart
 import 'package:stress_rant/feature/profile/controller/update_stress_controller.dart';
 import 'package:stress_rant/feature/profile/screens/edit_profile.dart';
 import 'package:stress_rant/feature/profile/screens/my_active.dart';
+import 'package:stress_rant/feature/profile/screens/profile_stresser.dart';
+
 import '../../../core/components/custom_outline_button.dart';
 import '../../../core/components/custom_text.dart';
 import '../../../core/components/custom_title_text.dart';
@@ -31,19 +33,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   //* Added binding
   final controller = Get.find<ChangeProfileController>();
-
   final profileController = Get.find<ProfileController>();
-
   final iconController = Get.find<IconStyleDropdownController>();
-
   final barController = Get.put(BarController());
-
+//////////////////////////CONTROLLER//////////////////////////////////////////
   final fetchProfile = Get.put(FetchProfileController());
 
   final fetchIcons = Get.put(StressorIconController());
+//////////////////////////EDIT CONTROLLER//////////////////////////////////////////
 
   final updateProfileIconStyle = Get.put(UpdateStressController());
-
   // ProfileScreen({super.key}){
   final List<String> fakeStressorNames = [
     "Work",
@@ -136,10 +135,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 },
                                 child: Row(
                                   children: [
-                                    Image.asset(
-                                      "assets/icons/edit.png",
-                                      height: 25.h,
-                                      width: 25.w,
+                                    GestureDetector(
+                                      onTap: () {
+                                        Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                                builder: (context) =>
+                                                    EditProfile()));
+                                      },
+                                      child: Image.asset(
+                                        "assets/icons/edit.png",
+                                        height: 25.h,
+                                        width: 25.w,
+                                      ),
                                     ),
                                     SizedBox(
                                       width: 8.w,
@@ -314,70 +322,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           spacing: 4.w,
                           runSpacing: 8.h,
                           children: [
-                            // Obx(() {
-                            //   final isFollowing =
-                            //       followController.isFollowing(profileUserId);
-
-                            //   // Agar follow already ho gaya, button disable aur text change
-                            //   if (isFollowing) {
-                            //     return CustomButton(
-                            //       onTap: () {}, // disable
-                            //       text: "Following",
-                            //       width: 95.w,
-                            //       height: 35.h,
-                            //       textFontSize: 13,
-                            //       textFontWeight: FontWeight.w500,
-                            //       borderRadius: 6.r,
-                            //       // backgroundColor: Colors.grey.withOpacity(0.4),
-                            //     );
-                            //   }
-
-                            //   // Agar follow nahi hua, to allow follow action
-                            //   return followController.isLoading.value
-                            //       ? CircularProgressIndicator(
-                            //           color: AppColors.primaryColor)
-                            //       : CustomButton(
-                            //           onTap: () async {
-                            //             await followController
-                            //                 .followUser(profileUserId);
-                            //           },
-                            //           text: "Follow",
-                            //           width: 85.w,
-                            //           height: 35.h,
-                            //           textFontSize: 13,
-                            //           textFontWeight: FontWeight.w400,
-                            //           borderRadius: 6.r,
-                            //         );
-                            // }),
-
-                            // CustomButton(
-                            //   onTap: () {
-                            //     debugPrint(
-                            //         "${barController.selectedIndex.value}");
-                            //     //fetchProfile.fetchProfileDetails();
-                            //   },
-                            //   text: "Follow",
-                            //   width: 85.w,
-                            //   height: 35.h,
-                            //   textFontSize: 13,
-                            //   textFontWeight: FontWeight.w400,
-                            //   borderRadius: 6.r,
-                            // ),
-                            // CustomOutlineButton(
-                            //   text: "Message",
-                            //   width: 90.w,
-                            //   height: 35.h,
-                            //   textFontSize: 13,
-                            //   borderRadius: 6.r,
-                            //   textFontWeight: FontWeight.w400,
-                            //   color: const Color(0xff29605E),
-                            // ),
+                           
                             CustomOutlineButton(
                               onTap: () {
                                 Get.to(() => MyActivityScreen());
                               },
                               text: "My Activity",
-                              width: 90.w,
+                              width: 120.w,
                               height: 35.h,
                               textFontSize: 13,
                               borderRadius: 6.r,
@@ -448,7 +399,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       fetchIcons.fetchStressorIcons();
                     },
                     child: CustomTitleText(
-                      title: "StressTemp",
+                      title: "Stress Level",
                       fontSize: 20.sp,
                       fontWeight: FontWeight.w600,
                       color: AppColors.primaryColor,
@@ -457,169 +408,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
 
-                  SizedBox(
-                    height: 35.h,
-                  ),
+                  gapH48,
 
-                  Obx(() {
-                    final icons =
-                        fetchIcons.profileResponse.value?.stressorIcons;
+                  // stressssssssssor
 
-                    if (icons == null) return const SizedBox();
-
-                    return Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        //* Base container
-                        Container(
-                          height: 50.h,
-                          width: double.infinity,
-                          margin: EdgeInsets.symmetric(horizontal: 8.r),
-                          decoration: BoxDecoration(
-                            color: Color(0xffABDAE2),
-                            borderRadius: BorderRadius.circular(16.r),
-                          ),
-                        ),
-
-                        //* Vertical bars
-                        //* Inside your Stack with vertical bars
-                        for (int i = 0; i < icons.length; i++)
-                          Positioned(
-                            top: -36,
-                            left: 16.0 + (i * returnResponsiveSpacing(width)),
-                            child: Column(
-                              children: [
-                                Stack(
-                                  clipBehavior: Clip.none,
-                                  alignment: Alignment.center,
-                                  children: [
-                                    // 👆 Bubble (only show when selected)
-                                    Obx(() => barController
-                                                .selectedIndex.value ==
-                                            i
-                                        ? Positioned(
-                                            top:
-                                                -30, // bubble ko icon ke upar shift karne ke liye
-                                            child: Container(
-                                              padding: EdgeInsets.symmetric(
-                                                  horizontal: 8, vertical: 4),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: Colors.black
-                                                        .withOpacity(0.2),
-                                                    blurRadius: 4,
-                                                    offset: Offset(0, 2),
-                                                  ),
-                                                ],
-                                              ),
-                                              child: Text(
-                                                i < fakeStressorNames.length
-                                                    ? fakeStressorNames[i]
-                                                    : 'Stressor ${i + 1}',
-                                                style: TextStyle(
-                                                  fontSize: 12.sp,
-                                                  fontWeight: FontWeight.w500,
-                                                  color: Colors.black,
-                                                ),
-                                              ),
-                                            ),
-                                          )
-                                        : const SizedBox()),
-
-                                    // 👇 Icon
-                                    GestureDetector(
-                                      onTap: () async {
-                                        barController.selectBar(i);
-                                        updateProfileIconStyle
-                                            .updateStressIconStyle();
-                                      },
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                            color: barController
-                                                        .selectedIndex.value ==
-                                                    i
-                                                ? Colors.blueAccent
-                                                : Colors.transparent,
-                                            width: 2,
-                                          ),
-                                        ),
-                                        child: Image.network(
-                                          icons[i].stressorUrl,
-                                          height: 20.h,
-                                          width: 20.w,
-                                          errorBuilder:
-                                              (context, error, stackTrace) =>
-                                                  Icon(Icons.error,
-                                                      size: 20,
-                                                      color: Colors.red),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-
-                                SizedBox(height: 3.h),
-
-                                // 👇 Stick/Bar
-                                GestureDetector(
-                                  onTap: () async {
-                                    barController.selectBar(i);
-                                    updateProfileIconStyle
-                                        .updateStressIconStyle();
-                                  },
-                                  child: Container(
-                                    height: 60.h,
-                                    width: 5.w,
-                                    decoration: BoxDecoration(
-                                      color: Color(0xffABDAE2),
-                                      borderRadius: BorderRadius.circular(2.r),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withOpacity(0.2),
-                                          spreadRadius: 0.5,
-                                          blurRadius: 2.5,
-                                          offset: Offset(0, 2.7),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                        //* Circular button that moves on bar tap
-                        Obx(() {
-                          return AnimatedPositioned(
-                            duration: Duration(milliseconds: 300),
-                            curve: Curves.easeInOut,
-                            top: 7.5,
-                            left: 18 +
-                                (barController.selectedIndex.value *
-                                    returnResponsiveSpacing(width)) -
-                                10,
-                            child: GestureDetector(
-                              onTap: () {
-                                //* Optional: action on button tap
-                                debugPrint("Heart button tapped");
-                              },
-                              child: Image.asset(
-                                "assets/image/heart_image.png",
-                                height: 40.38.h,
-                                width: 41.w,
-                              ),
-                            ),
-                          );
-                        }),
-                      ],
-                    );
-                  }),
+                  StressLevelUI(),
 
                   SizedBox(
                     height: 8.h,
@@ -634,36 +427,234 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         bottom: 8.0, top: 8.0, left: width / 2.5),
                   ),
 
-                  Container(
-                    width: double.infinity,
-                    margin: EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(6.r),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          blurRadius: 1,
-                          spreadRadius: 1,
-                          offset: Offset(2, 2), //* X and Y offset
-                        )
-                      ],
-                    ),
-                    child: CustomTitleText(
-                      title:
-                          "Feeling like it’s a lunch on the sun deck kind of day!",
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xff000000).withValues(alpha: 0.60),
-                    ),
-                  ),
+                  Obx(() {
+                    final profile = fetchProfile.profileResponse.value;
+
+                    if (fetchProfile.isProfileDetailsAvailable.value) {
+                      return CircularProgressIndicator();
+                    }
+
+                    if (profile == null) {
+                      return Text("No profile found");
+                    }
+
+                    return Container(
+                      width: double.infinity,
+                      margin: EdgeInsets.symmetric(horizontal: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(6.r),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 1,
+                            spreadRadius: 1,
+                            offset: Offset(2, 2), //* X and Y offset
+                          )
+                        ],
+                      ),
+                      child: CustomTitleText(
+                        title: "${profile.latestPost ?? "Your Latest Post"}",
+                        // "Dog lover, taking each day one by one. Mental health warrior, here to encourage others not to give up and to keep going because it gets better.",
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xff000000).withValues(alpha: 0.60),
+                      ),
+                    );
+                  }),
+
+                  // Container(
+                  //   width: double.infinity,
+                  //   margin: EdgeInsets.symmetric(horizontal: 8),
+                  //   decoration: BoxDecoration(
+                  //     color: Colors.white,
+                  //     borderRadius: BorderRadius.circular(6.r),
+                  //     boxShadow: [
+                  //       BoxShadow(
+                  //         color: Colors.black.withValues(alpha: 0.1),
+                  //         blurRadius: 1,
+                  //         spreadRadius: 1,
+                  //         offset: Offset(2, 2), //* X and Y offset
+                  //       )
+                  //     ],
+                  //   ),
+                  //   child: CustomTitleText(
+                  //     title:
+                  //         "Feeling like it’s a lunch on the sun deck kind of day!",
+                  //     fontSize: 15.sp,
+                  //     fontWeight: FontWeight.w600,
+                  //     color: Color(0xff000000).withValues(alpha: 0.60),
+                  //   ),
+                  // ),
 
                   SizedBox(
                     height: 8.h,
                   ),
 
                   //* Interest & Goals
-                  interestAndGoals(),
+                  // interestAndGoals(userProfileData),
+                  /// 🟩 Interest & Goals Section
+                  Obx(() {
+                    final user = fetchProfile.profileResponse.value;
+
+                    if (fetchProfile.isProfileDetailsAvailable.value) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (user == null) {
+                      return const Center(child: Text("No profile data found"));
+                    }
+
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20.0, vertical: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          /// 🟩 JOY ITEMS SECTION
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              CustomTitleText(
+                                title: "What gives me joy",
+                                color: AppColors.primaryColor,
+                                padding: const EdgeInsets.only(
+                                    bottom: 8.0, top: 8.0),
+                              ),
+                              Container(
+                                width: 180.w,
+                                height: 140.h,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(6.r),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color:
+                                          Colors.black.withValues(alpha: 0.1),
+                                      blurRadius: 1,
+                                      spreadRadius: 1,
+                                      offset: const Offset(2, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: user.joyItems != null &&
+                                        user.joyItems!.isNotEmpty
+                                    ? ListView.builder(
+                                        physics:
+                                            const NeverScrollableScrollPhysics(),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 6),
+                                        itemCount:
+                                            user.joyItems!.length.clamp(0, 4),
+                                        itemBuilder: (context, index) {
+                                          final joy = user.joyItems![index];
+                                          return Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 4.0),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Flexible(
+                                                  child: CustomText(
+                                                    text: joy.name ?? '',
+                                                    fontSize: 15.sp,
+                                                    fontWeight: FontWeight.w400,
+                                                    color: Colors.black,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        },
+                                      )
+                                    : Center(
+                                        child: Text(
+                                          "No joy items found",
+                                          style: TextStyle(
+                                            fontSize: 14.sp,
+                                            color: Colors.grey,
+                                          ),
+                                        ),
+                                      ),
+                              ),
+                            ],
+                          ),
+
+                          /// 🟥 STRESSORS SECTION
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              CustomTitleText(
+                                title: "Stressors",
+                                color: AppColors.primaryColor,
+                                padding: const EdgeInsets.only(
+                                    bottom: 8.0, top: 8.0),
+                              ),
+                              Container(
+                                width: 180.w,
+                                height: 140.h,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(6.r),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color:
+                                          Colors.black.withValues(alpha: 0.1),
+                                      blurRadius: 1,
+                                      spreadRadius: 1,
+                                      offset: const Offset(2, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: user.stressors != null &&
+                                        user.stressors!.isNotEmpty
+                                    ? ListView.builder(
+                                        physics:
+                                            const NeverScrollableScrollPhysics(),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 6),
+                                        itemCount:
+                                            user.stressors!.length.clamp(0, 4),
+                                        itemBuilder: (context, index) {
+                                          final stress = user.stressors![index];
+                                          return Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 4.0),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                SizedBox(width: 8.w),
+                                                Flexible(
+                                                  child: CustomText(
+                                                    text: stress.name ?? '',
+                                                    fontSize: 15.sp,
+                                                    fontWeight: FontWeight.w400,
+                                                    color: Colors.black,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        },
+                                      )
+                                    : Center(
+                                        child: Text(
+                                          "No stressors found",
+                                          style: TextStyle(
+                                            fontSize: 14.sp,
+                                            color: Colors.grey,
+                                          ),
+                                        ),
+                                      ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
 
                   SizedBox(
                     height: 110.h,
@@ -671,12 +662,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
 
-              //* Profile Picture
+              //* Profile Picture with Stress Level in Bottom Corner
               Positioned(
                 left: 10,
                 top: responsiveHelper.responseTop(),
                 child: Stack(
+                  clipBehavior: Clip.none,
                   children: [
+                    //* 👤 Profile Avatar
                     GestureDetector(
                       onTap: () {
                         Navigator.push(
@@ -692,9 +685,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           return const SizedBox(
                             height: 105,
                             width: 105,
-                            child: Center(
-                              child: CircularProgressIndicator(),
-                            ),
+                            child: Center(child: CircularProgressIndicator()),
                           );
                         }
 
@@ -757,57 +748,51 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       }),
                     ),
 
+                    //* 💚 Stress Level (Bottom Right Corner)
                     Positioned(
                       bottom: 7,
                       right: 7,
-                      child: GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => EditProfile()),
-                          );
-                        },
-                        child: Image.asset(
-                          "assets/image/profileedit.png",
-                          width: 25.w,
-                          height: 25.h,
-                        ),
-                      ),
-                      //  Obx(
-                      //   () => Image.network(
-                      //     barController.selectedStickerPath.value,
-                      //     width: 33.w,
-                      //     height: 33.h,
-                      //   ),
-                      // ),
-                    ),
+                      child: Obx(() {
+                        final profile = fetchProfile.profileResponse.value;
+                        final stressLevel = profile?.stressLevel;
 
-                    // Positioned(
-                    //   bottom: 7,
-                    //   right: 7,
-                    //   child: GestureDetector(
-                    //     onTap: () {
-                    //       Navigator.push(
-                    //         context,
-                    //         MaterialPageRoute(
-                    //             builder: (context) => EditProfile()),
-                    //       );
-                    //     },
-                    //     child: Obx(
-                    //       () => Image.network(
-                    //         barController.selectedStickerPath.value,
-                    //         width: 33.w,
-                    //         height: 33.h,
-                    //         errorBuilder: (context, error, stackTrace) =>
-                    //             const SizedBox(),
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
+                        if (stressLevel == null) {
+                          return const SizedBox(); // No stress level yet
+                        }
+
+                        final stressEmoji = stressLevel.emoji ?? "💆";
+                        final stressColor = stressLevel.color ?? "#ABDAE2";
+
+                        return Container(
+                          height: 33.h,
+                          width: 33.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Color(
+                              int.parse(stressColor.replaceFirst('#', '0xff')),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.2),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Text(
+                              stressEmoji,
+                              style: TextStyle(fontSize: 18.sp),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
                   ],
                 ),
               ),
+           
+           
             ],
           ),
         ),
@@ -834,231 +819,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: Colors.black.withValues(alpha: 0.6),
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w400),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget interestAndGoals() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              CustomTitleText(
-                title: "What gives me joy",
-                color: AppColors.primaryColor,
-                padding: EdgeInsets.only(bottom: 8.0, top: 8.0),
-              ),
-              Container(
-                width: 180.w,
-                height: 140.h,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(6.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      // Adjust shadow color
-                      blurRadius: 1,
-                      // Spread of blur
-                      spreadRadius: 1,
-                      // Spread of shadow
-                      offset: Offset(2, 2), // X and Y offset
-                    )
-                  ],
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CustomText(
-                          text: "Family Time",
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CustomText(
-                          text: "Skating",
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CustomText(
-                          text: "Reading",
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CustomText(
-                          text: "Gardening",
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black),
-                    ),
-                  ],
-                ),
-              )
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              CustomTitleText(
-                title: "Stressors",
-                color: AppColors.primaryColor,
-                padding: EdgeInsets.only(bottom: 8.0, top: 8.0),
-              ),
-
-              Container(
-                width: 180.w,
-                height: 140.h,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(6.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      // Adjust shadow color
-                      blurRadius: 1,
-                      // Spread of blur
-                      spreadRadius: 1,
-                      // Spread of shadow
-                      offset: Offset(2, 2), // X and Y offset
-                    )
-                  ],
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CustomText(
-                          text: "Family",
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CustomText(
-                          text: "politics",
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CustomText(
-                          text: "Relationships",
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: CustomText(
-                          text: "Chronic lllness",
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.black),
-                    ),
-                  ],
-                ),
-              )
-
-              // Container(
-              //   padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              //   width: 245.w,
-              //   height: 140.h,
-              //   decoration: BoxDecoration(
-              //       color: Colors.white,
-              //       borderRadius: BorderRadius.circular(6.r),
-              //       boxShadow: [
-              //         BoxShadow(
-              //           color: Colors.black.withValues(alpha: 0.1),
-              //           // Adjust shadow color
-              //           blurRadius: 1,
-              //           spreadRadius: 1,
-              //           offset: Offset(2, 2),
-              //         ),
-              //       ]),
-              //   child: Stack(
-              //     children: [
-              //       Column(
-              //         children: [
-              //           Align(
-              //             alignment: AlignmentDirectional.centerStart,
-              //             child: CustomText(
-              //                 text: "2025 Goals Progress",
-              //                 fontSize: 15.sp,
-              //                 fontWeight: FontWeight.w600,
-              //                 color: Colors.black),
-              //           ),
-              //           SizedBox(
-              //             height: 4.h,
-              //           ),
-              //           Align(
-              //             alignment: AlignmentDirectional.centerStart,
-              //             child: CustomText(
-              //               text: "300/365 Good Days",
-              //               fontSize: 14.sp,
-              //               fontWeight: FontWeight.w400,
-              //               color: Color(0xff29605E),
-              //             ),
-              //           ),
-              //         ],
-              //       ),
-              //       Positioned(
-              //           bottom: 0,
-              //           right: 0,
-              //           child: ValueListenableBuilder<double>(
-              //             valueListenable: progressController.progressNotifier,
-              //             builder: (context, value, child) {
-              //               return SimpleCircularProgressBar(
-              //                 progressColors: [
-              //                   Color(0xFFABDAE2),
-              //                   Color(0xFFABDAE2)
-              //                 ],
-              //                 // Use solid color instead of gradient
-              //                 backColor:
-              //                     Color(0xff476BA4).withValues(alpha: 0.2),
-              //                 maxValue: 365,
-              //                 size: 75,
-              //                 onGetText: (value) {
-              //                   return Text(
-              //                     "${value.toInt()} / 365",
-              //                     style: GoogleFonts.dmSans(
-              //                         color: Colors.black,
-              //                         fontSize: 14.98.sp,
-              //                         fontWeight: FontWeight.w600),
-              //                   );
-              //                 },
-              //                 progressStrokeWidth: 6,
-              //                 backStrokeWidth: 6,
-              //                 animationDuration: 1,
-              //                 valueNotifier:
-              //                     progressController.progressNotifier,
-              //               );
-              //             },
-              //           )),
-              //     ],
-              //   ),
-              // ),
-            ],
           ),
         ],
       ),

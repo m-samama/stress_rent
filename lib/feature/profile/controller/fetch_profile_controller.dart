@@ -7,6 +7,9 @@ import '../../../../core/helper/sheared_prefarences_helper.dart';
 import '../../../../core/network_caller/service/service.dart';
 import '../../../../core/network_caller/utils/utils.dart';
 
+
+/////////////PROFILE CNTROLLER///////////////////////////////////
+
 class FetchProfileController extends GetxController {
   final SharedPreferencesHelper preferencesHelper = SharedPreferencesHelper();
   final Logger logger = Logger();
@@ -46,6 +49,21 @@ class FetchProfileController extends GetxController {
     }
   }
 
+    /// ✅ NEW METHOD: Update avatar in memory after upload
+void updateAvatar(String newAvatarUrl) {
+  if (profileResponse.value != null) {
+    profileResponse.value = profileResponse.value!.copyWith(
+      avatar: newAvatarUrl,
+    );
+    profileResponse.refresh(); // 🔁 Trigger UI update
+
+    logger.i("🖼️ Avatar updated locally: $newAvatarUrl");
+  } else {
+    logger.w("⚠️ Tried to update avatar but profile is null.");
+  }
+}
+
+
   @override
   void onInit() {
     super.onInit();
@@ -53,6 +71,8 @@ class FetchProfileController extends GetxController {
   }
 }
 
+
+/////////////USER PROFILE///////////////////////////////////
 class UserProfileController2 extends GetxController {
   final SharedPreferencesHelper preferencesHelper = SharedPreferencesHelper();
   final Logger logger = Logger();

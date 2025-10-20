@@ -24,6 +24,7 @@ class UsersProfile {
   final String? email;
   final String? avatar;
   final String? bio;
+  final String? latestPost;
   final String? location;
   final String? phoneNo;
   final String? dob;
@@ -33,12 +34,20 @@ class UsersProfile {
   final List<UserFollower>? followingList;
   final List<UserPost>? posts;
 
+  /// 🟩 Added stress_level
+  final StressLevel? stressLevel;
+
+  /// 🟩 Added new fields from JSON
+  final List<StressorItem>? stressors;
+  final List<StressorItem>? joyItems;
+
   UsersProfile({
     this.id,
     this.username,
     this.email,
     this.avatar,
     this.bio,
+    this.latestPost,
     this.location,
     this.phoneNo,
     this.dob,
@@ -47,7 +56,28 @@ class UsersProfile {
     this.followersList,
     this.followingList,
     this.posts,
+    this.stressLevel,
+
+    /// 🟩 Constructor me naya add
+    this.stressors,
+    this.joyItems,
   });
+UsersProfile copyWith({
+  String? avatar,
+  String? username,
+  String? bio,
+  String? latestPost,
+}) {
+  return UsersProfile(
+    id: id,
+    username: username ?? this.username,
+    bio: bio ?? this.bio,
+    avatar: avatar ?? this.avatar,
+    latestPost: latestPost ?? this.latestPost,
+    stats: stats,
+    stressLevel: stressLevel,
+  );
+}
 
   factory UsersProfile.fromJson(Map<String, dynamic> json) {
     return UsersProfile(
@@ -56,6 +86,7 @@ class UsersProfile {
       email: json['email'],
       avatar: json['avatar'],
       bio: json['bio'],
+      latestPost: json['latest_post'],
       location: json['location'],
       phoneNo: json['phoneNo'],
       dob: json['dob'],
@@ -72,6 +103,46 @@ class UsersProfile {
       posts:
           (json['posts'] as List?)?.map((e) => UserPost.fromJson(e)).toList() ??
               [],
+
+      /// 🟩 stress_level parsing
+      stressLevel: json['stress_level'] != null
+          ? StressLevel.fromJson(json['stress_level'])
+          : null,
+
+      /// 🟩 New: stressors list parsing
+      stressors: (json['stressors'] as List?)
+              ?.map((e) => StressorItem.fromJson(e))
+              .toList() ??
+          [],
+
+      /// 🟩 New: joy_items list parsing
+      joyItems: (json['joy_items'] as List?)
+              ?.map((e) => StressorItem.fromJson(e))
+              .toList() ??
+          [],
+    );
+  }
+}
+
+class StressLevel {
+  final int? levelNumber;
+  final String? emoji;
+  final String? description;
+  final String? color;
+
+  StressLevel({
+    this.levelNumber,
+    this.emoji,
+    this.description,
+    this.color,
+  });
+
+  factory StressLevel.fromJson(Map<String, dynamic> json) {
+    return StressLevel(
+      levelNumber: json['level_number'],
+      emoji: json['emoji'],
+      description: json['description'],
+      color: json['color'],
     );
   }
 }
@@ -183,9 +254,33 @@ class UserPost {
   }
 }
 
-//////////////////////////////////////
-///
-///
+/// 🟩 New class for Stressor and Joy items
+class StressorItem {
+  final int? id;
+  final String? name;
+  final String? type;
+  final String? icon;
+  final String? color;
+
+  StressorItem({
+    this.id,
+    this.name,
+    this.type,
+    this.icon,
+    this.color,
+  });
+
+  factory StressorItem.fromJson(Map<String, dynamic> json) {
+    return StressorItem(
+      id: json['id'],
+      name: json['name'],
+      type: json['type'],
+      icon: json['icon'],
+      color: json['color'],
+    );
+  }
+}
+
 class FollowResponse1 {
   final int status;
   final String message;
@@ -227,36 +322,3 @@ class FollowData {
     return {'followId': followId};
   }
 }
-
-
-// class FollowResponse1 {
-//   final int status;
-//   final String message;
-//   final FollowData? data;
-
-//   FollowResponse1({
-//     required this.status,
-//     required this.message,
-//     this.data,
-//   });
-
-//   factory FollowResponse1.fromJson(Map<String, dynamic> json) {
-//     return FollowResponse1(
-//       status: json['status'] ?? 0,
-//       message: json['message'] ?? '',
-//       data: json['data'] != null ? FollowData.fromJson(json['data']) : null,
-//     );
-//   }
-// }
-
-// class FollowData {
-//   final String followId;
-
-//   FollowData({required this.followId});
-
-//   factory FollowData.fromJson(Map<String, dynamic> json) {
-//     return FollowData(
-//       followId: json['followId'] ?? '',
-//     );
-//   }
-// }

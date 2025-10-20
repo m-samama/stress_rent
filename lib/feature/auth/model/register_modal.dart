@@ -68,6 +68,8 @@ class SendOtpResponse {
 }
 
 // -----verify otpp
+
+
 class VerifyOtpResponse {
   final int status;
   final String message;
@@ -104,9 +106,52 @@ class User {
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      id: json['id'],
-      username: json['username'],
-      email: json['email'],
+      id: json['id'].toString(),
+      username: json['username'] ?? '',
+      email: json['email'] ?? '',
     );
   }
 }
+
+// class VerifyOtpResponse {
+//   final int status;
+//   final String message;
+//   final String token;
+//   final User user;
+
+//   VerifyOtpResponse({
+//     required this.status,
+//     required this.message,
+//     required this.token,
+//     required this.user,
+//   });
+
+//   factory VerifyOtpResponse.fromJson(Map<String, dynamic> json) {
+//     return VerifyOtpResponse(
+//       status: json['status'],
+//       message: json['message'],
+//       token: json['data']['token'],
+//       user: User.fromJson(json['data']['user']),
+//     );
+//   }
+// }
+
+// class User {
+//   final String id;
+//   final String username;
+//   final String email;
+
+//   User({
+//     required this.id,
+//     required this.username,
+//     required this.email,
+//   });
+
+//   factory User.fromJson(Map<String, dynamic> json) {
+//     return User(
+//       id: json['id'],
+//       username: json['username'],
+//       email: json['email'],
+//     );
+//   }
+// }

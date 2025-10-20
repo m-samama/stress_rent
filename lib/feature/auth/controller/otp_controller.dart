@@ -186,44 +186,44 @@ class OtpController extends GetxController {
     });
   }
 
-  /// ✅ Verify OTP
-  Future<void> verifyOTP() async {
-    String email = signUpController.emailController.text.trim();
+Future<void> verifyOTP() async {
+  final email = await preferencesHelper.getString("userEmail");
+  final otp = pinController.text.trim();
 
-    Map<String, dynamic> body = {
-      "email": email,
-      "otp": pinController.text.trim(),
-    };
-
-    try {
-      isLoading.value = true;
-      String url = Utils.baseUrl + Utils.verifyOTP;
-
-      final response = await NetworkCaller().postRequest(url, body: body);
-
-      if (response.isSuccess) {
-        final verifyResponse =
-            VerifyOtpResponse.fromJson(response.responseData);
-
-        await preferencesHelper.setString("userToken", verifyResponse.token);
-
-        logger.i("✅ Verified User: ${verifyResponse.user.username}");
-
-        pinController.clear();
-        await fetchProfile.fetchProfileDetails();
-        barController.selectedIcon();
-
-        Get.offAll(HomeNavScreen());
-      } else {
-        Get.snackbar("Error", response.responseData['message'] ?? "Invalid OTP",
-            backgroundColor: Colors.red, colorText: Colors.white);
-      }
-    } catch (e) {
-      debugPrint("❌ Error: $e");
-    } finally {
-      isLoading.value = false;
-    }
+  if (email == null || email.isEmpty) {
+    Get.snackbar("Error", "Email not found!",
+        backgroundColor: Colors.red, colorText: Colors.white);
+    return;
   }
+
+  final body = {"email": email, "otp": otp};
+
+  try {
+    isLoading.value = true;
+    String url = Utils.baseUrl + Utils.verifyOTP;
+
+    final response = await NetworkCaller().postRequest(url, body: body);
+    logger.i("📨 Verify OTP Response: ${response.responseData}");
+
+    if (response.isSuccess) {
+      final verifyResponse = VerifyOtpResponse.fromJson(response.responseData);
+      await preferencesHelper.setString("userToken", verifyResponse.token);
+
+      Get.snackbar("Success", verifyResponse.message,
+          backgroundColor: Colors.green, colorText: Colors.white);
+      Get.offAll(HomeNavScreen());
+    } else {
+      Get.snackbar("Error", response.responseData['message'] ?? "Invalid OTP",
+          backgroundColor: Colors.red, colorText: Colors.white);
+    }
+  } catch (e, s) {
+    logger.e("❌ verifyOTP Error", error: e, stackTrace: s);
+    Get.snackbar("Error", "Something went wrong!",
+        backgroundColor: Colors.red, colorText: Colors.white);
+  } finally {
+    isLoading.value = false;
+  }
+}
 
   /// ✅ Resend OTP
   Future<void> resendOTP() async {

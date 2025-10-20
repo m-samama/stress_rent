@@ -1,14 +1,23 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:dash_chat_2/dash_chat_2.dart' hide MediaType;
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
-import 'package:stress_rant/feature/profile/controller/fetch_profile_controller.dart';
-
-import 'package:stress_rant/feature/profile/model/profile_edit_modal.dart';
 
 import '../../../core/helper/sheared_prefarences_helper.dart';
 import '../../../core/network_caller/service/service.dart';
 import '../../../core/network_caller/utils/utils.dart';
+import '../model/profile_edit_modal.dart';
+import 'fetch_profile_controller.dart';
+import 'package:http_parser/http_parser.dart'; // ✅ Correct import
+import 'package:http/http.dart' as http;
 
+
+/// =============================================================
+///  UPDATE STRESS CONTROLLER (Update username, bio, post, etc.)
+/// =============================================================
 class UpdateStressController extends GetxController {
   final SharedPreferencesHelper preferencesHelper = SharedPreferencesHelper();
   final Logger logger = Logger();
@@ -17,6 +26,7 @@ class UpdateStressController extends GetxController {
 
   // Text controllers
   final TextEditingController username = TextEditingController();
+  final TextEditingController postController = TextEditingController();
   final TextEditingController bio = TextEditingController();
   final TextEditingController avatar = TextEditingController();
 
@@ -26,6 +36,7 @@ class UpdateStressController extends GetxController {
 
     Map<String, dynamic> body = {
       "username": username.text.trim(),
+      "latest_post": postController.text.trim(),
       "bio": bio.text.trim(),
       "avatar": avatar.text.trim(),
     };
@@ -47,7 +58,7 @@ class UpdateStressController extends GetxController {
         logger.i("✅ API Success: ${response.responseData}");
         Get.snackbar("Success", res.message);
 
-        // fetch profile refresh
+        // 🔄 Refresh profile data
         final fetchProfile = Get.find<FetchProfileController>();
         await fetchProfile.fetchProfileDetails();
       } else {
@@ -59,6 +70,89 @@ class UpdateStressController extends GetxController {
       Get.snackbar("Error", "Something went wrong!");
     } finally {
       isLoading.value = false;
+    }
+  }
+}
+
+
+/// =============================================================
+/// 🖼️ UPLOAD AVATAR CONTROLLER (Upload profile picture)
+
+class UploadAvatarController extends GetxController {
+  var isUploading = false.obs;
+  var avatarUrl = ''.obs;
+
+  final SharedPreferencesHelper preferencesHelper = SharedPreferencesHelper();
+  final Logger logger = Logger();
+
+  Future<void> uploadAvatar(File imageFile) async {
+    await preferencesHelper.init();
+
+    try {
+      isUploading(true);
+
+      final token = preferencesHelper.getString('userToken');
+      if (token == null || token.isEmpty) {
+        Get.snackbar('Error', 'User not authenticated!');
+        return;
+      }
+
+      final url = Uri.parse(Utils.baseUrl + Utils.updateprofilepicture);
+      logger.i("🌍 Uploading to: $url");
+
+      // 🧾 Prepare multipart request
+      var request = http.MultipartRequest('POST', url);
+      request.headers['Authorization'] = 'Bearer $token';
+      request.headers['Accept'] = 'application/json'; // ✅ helps with JSON parsing
+
+      request.files.add(
+        await http.MultipartFile.fromPath(
+          'avatar',
+          imageFile.path,
+          // optional: explicitly specify content type for image
+          contentType: MediaType('image', 'jpeg'),
+        ),
+      );
+
+      // 🚀 Send request
+      var streamedResponse = await request.send();
+      var resBody = await http.Response.fromStream(streamedResponse);
+
+      logger.i("📥 Upload Response: ${resBody.statusCode} - ${resBody.body}");
+
+      if (resBody.statusCode == 200) {
+        var data = jsonDecode(resBody.body);
+        final parsed = UploadAvatarResponse.fromJson(data);
+
+        if (parsed.data?.avatarUrl != null) {
+          avatarUrl.value = parsed.data!.avatarUrl!;
+          logger.i("✅ Avatar uploaded: ${avatarUrl.value}");
+
+          // 🔄 Update FetchProfileController avatar instantly
+          if (Get.isRegistered<FetchProfileController>()) {
+            final fetchCtrl = Get.find<FetchProfileController>();
+            fetchCtrl.updateAvatar(avatarUrl.value);
+
+            // ✅ Also refresh profile from server (optional)
+            await fetchCtrl.fetchProfileDetails();
+          }
+
+          Get.snackbar('Success', 'Profile picture updated successfully!');
+        } else {
+          Get.snackbar('Error', 'Invalid response from server.');
+        }
+      } else {
+        logger.e("❌ Upload failed: ${resBody.body}");
+        Get.snackbar('Error', 'Upload failed (${resBody.statusCode})');
+      }
+    } on SocketException catch (e) {
+      logger.e("📡 Network Error: $e");
+      Get.snackbar('Network Error', 'Could not connect to server.');
+    } catch (e) {
+      logger.e("🔥 Exception during upload: $e");
+      Get.snackbar('Error', e.toString());
+    } finally {
+      isUploading(false);
     }
   }
 }
