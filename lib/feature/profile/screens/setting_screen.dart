@@ -11,6 +11,7 @@ import 'package:stress_rant/feature/home/screens/notification.dart';
 import 'package:stress_rant/feature/profile/screens/about_screen.dart';
 import 'package:stress_rant/feature/profile/screens/account_details.dart';
 import 'package:stress_rant/feature/profile/screens/help_screen.dart';
+import 'package:stress_rant/feature/profile/screens/profile_screen.dart';
 import 'package:stress_rant/feature/profile/screens/purchase_premium_featre.dart';
 import '../../../../core/components/custom_button.dart';
 import '../../../../core/components/custom_outline_button.dart';
@@ -88,8 +89,7 @@ class SettingScreen extends StatelessWidget {
                 children: [
                   GestureDetector(
                     onTap: () {
-                      Navigator.pop(context);
-                      // controller.updateIndex(0);
+                      Get.to(ProfileScreen());
                     },
                     child: Icon(Icons.arrow_back_ios_sharp),
                   ),
@@ -167,118 +167,122 @@ class SettingScreen extends StatelessWidget {
             ),
 
             SizedBox(
-              height: 350.h,
+              height: 320.h,
             ),
 
             //* Log out
             GestureDetector(
-              onTap: () {
-                //todo
-                Get.dialog(
-                  Dialog(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(6.r),
+                onTap: () {
+                  //todo
+                  Get.dialog(
+                    Dialog(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(6.r),
+                        ),
+                        height: 190,
+                        width: 390.w,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            SizedBox(
+                              height: 16.h,
+                            ),
+                            Image.asset(
+                              "assets/icons/sign_out.png",
+                              height: 40.h,
+                              width: 36.w,
+                            ),
+                            SizedBox(
+                              height: 16.h,
+                            ),
+                            CustomText(
+                              text: "Are you sure want to sign out?",
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w400,
+                              color: Color(0xff000000),
+                            ),
+                            SizedBox(
+                              height: 16.h,
+                            ),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                CustomOutlineButton(
+                                  onTap: () {
+                                    Get.back();
+                                  },
+                                  text: "NO",
+                                  width: 150.w,
+                                  height: 50.h,
+                                  textFontSize: 15.sp,
+                                  borderRadius: 6.r,
+                                  textFontWeight: FontWeight.w400,
+                                  color: Color(0xff29605E),
+                                ),
+                                SizedBox(
+                                  width: 16.w,
+                                ),
+                                CustomButton(
+                                  onTap: () {
+                                    navController.currentIndex.value = 0;
+                                    controller.currentIndex.value = 0;
+                                    Get.offAll(SignInScreen());
+                                    debugPrint("You have just pressed!");
+                                  },
+                                  text: "YES",
+                                  width: 150.w,
+                                  height: 50.h,
+                                  textFontSize: 15.sp,
+                                  textFontWeight: FontWeight.w400,
+                                  borderRadius: 6.r,
+                                  child: Text(
+                                    "YES",
+                                    style: GoogleFonts.dmSans(
+                                        fontSize: 18.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(
+                              height: 16.h,
+                            ),
+                          ],
+                        ),
                       ),
-                      height: 190,
-                      width: 390.w,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    ),
+                  );
+                },
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      alignment: Alignment.center,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          SizedBox(
-                            height: 16.h,
-                          ),
                           Image.asset(
                             "assets/icons/sign_out.png",
-                            height: 40.h,
-                            width: 36.w,
+                            height: 24.h,
+                            width: 22.w,
                           ),
-                          SizedBox(
-                            height: 16.h,
-                          ),
+                          SizedBox(width: 8.w),
                           CustomText(
-                            text: "Are you sure want to sign out?",
-                            fontSize: 18.sp,
+                            text: "Sign out",
+                            fontSize: 16.sp,
                             fontWeight: FontWeight.w400,
-                            color: Color(0xff000000),
-                          ),
-                          SizedBox(
-                            height: 16.h,
-                          ),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              CustomOutlineButton(
-                                onTap: () {
-                                  Get.back();
-                                },
-                                text: "NO",
-                                width: 150.w,
-                                height: 50.h,
-                                textFontSize: 15.sp,
-                                borderRadius: 6.r,
-                                textFontWeight: FontWeight.w400,
-                                color: Color(0xff29605E),
-                              ),
-                              SizedBox(
-                                width: 16.w,
-                              ),
-                              CustomButton(
-                                onTap: () {
-                                  navController.currentIndex.value = 0;
-                                  controller.currentIndex.value = 0;
-                                  Get.offAll(SignInScreen());
-                                  debugPrint("You have just pressed!");
-                                },
-                                text: "YES",
-                                width: 150.w,
-                                height: 50.h,
-                                textFontSize: 15.sp,
-                                textFontWeight: FontWeight.w400,
-                                borderRadius: 6.r,
-                                child: Text(
-                                  "YES",
-                                  style: GoogleFonts.dmSans(
-                                      fontSize: 18.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.white),
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(
-                            height: 16.h,
+                            color: Color(0xffFF0000),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                );
-              },
-              child: Align(
-                alignment: Alignment.center,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  // Makes Row take only required space
-                  children: [
-                    Image.asset(
-                      "assets/icons/sign_out.png",
-                      height: 24.h,
-                      width: 22.w,
-                    ),
-                    SizedBox(width: 8.w),
-                    CustomText(
-                      text: "Sign out",
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w400,
-                      color: Color(0xffFF0000),
-                    ),
                   ],
-                ),
-              ),
-            ),
+                )),
           ],
         ),
       ),

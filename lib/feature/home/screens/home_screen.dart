@@ -506,10 +506,62 @@ class _FeedTileState extends State<FeedTile> {
                         height: 18,
                       ),
                       const Spacer(),
-                      Image.asset(
-                        'assets/image/Vector (1).png',
-                        width: 12,
-                        height: 12,
+                      PopupMenuButton<String>(
+                        color: Colors.white,
+                        offset: const Offset(
+                            -20, 0), // 👈 Adjusted for better right alignment
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        elevation: 3,
+                        padding: EdgeInsets
+                            .zero, // removes default menu button padding
+
+                        onSelected: (value) {
+                          if (value == "Report") {
+                            debugPrint("Report clicked");
+                          } else if (value == "Block") {
+                            debugPrint("Block clicked");
+                          }
+                        },
+
+                        itemBuilder: (context) => [
+                          PopupMenuItem<String>(
+                            value: "Report",
+                            height: 34,
+                            child: Align(
+                              alignment:
+                                  Alignment.center, // proper left alignment
+                              child: Text(
+                                "Report",
+                                style: const TextStyle(
+                                  color: Colors.red,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ),
+                          PopupMenuItem<String>(
+                            value: "Block",
+                            height: 34,
+                            child: Align(
+                              alignment: Alignment.center,
+                              child: Text(
+                                "Block",
+                                style: const TextStyle(
+                                  color: Colors.red,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+
+                        child: Image.asset(
+                          'assets/image/Vector (1).png',
+                          width: 15,
+                          height: 15,
+                        ), // 3-dot menu icon
                       ),
                       const SizedBox(width: 4),
                       Text(timeAgo(widget.item.postedAt),
@@ -534,7 +586,7 @@ class FeedItem {
   final String snippet;
   final int comments;
   final DateTime postedAt;
-  final String avatarPng; 
+  final String avatarPng;
   final String userId;
 
   FeedItem({

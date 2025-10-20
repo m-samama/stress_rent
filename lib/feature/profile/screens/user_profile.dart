@@ -113,7 +113,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       fit: BoxFit.cover,
                     ),
 
-                    SizedBox(height: 12.h),
+                    SizedBox(height: 8.h),
 
                     Align(
                       alignment: Alignment.centerRight,
@@ -154,6 +154,37 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               return Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(left: 16),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              CustomText(
+                                                text: profile.username ??
+                                                    "No username",
+                                                fontSize: 20.sp,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.black,
+                                              ),
+                                              SizedBox(height: 4.h),
+                                              CustomText(
+                                                text: profile.email ?? "",
+                                                fontSize: 14.sp,
+                                                fontWeight: FontWeight.w400,
+                                                color: Colors.grey,
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                                   isLoading
                                       ? const SizedBox(
                                           width: 25,
@@ -207,34 +238,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16.0),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    CustomText(
-                                      text: profile.username ?? "No username",
-                                      fontSize: 20.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.black,
-                                    ),
-                                    SizedBox(height: 4.h),
-                                    CustomText(
-                                      text: profile.email ?? "",
-                                      fontSize: 14.sp,
-                                      fontWeight: FontWeight.w400,
-                                      color: Colors.grey,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
                           SizedBox(width: 16.w),
                           // Wrap(
                           //   spacing: 4.w,
@@ -422,7 +427,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           CustomText(
             text: title,
@@ -442,81 +447,120 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(6.r),
+        borderRadius: BorderRadius.circular(10.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 1,
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 2,
             spreadRadius: 1,
-            offset: Offset(2, 2),
-          )
+            offset: Offset(1, 2),
+          ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // ===== Top Row (Username + Share Icon) =====
           Row(
             children: [
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                decoration: BoxDecoration(
-                  color: _parseColor(post.stressorColor),
-                  borderRadius: BorderRadius.circular(4.r),
-                ),
-                child: Text(
-                  post.stressorName,
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-              Spacer(),
-              Text(
-                post.createdAtFormatted,
+              // Username
+              Expanded(
+              child: Text(
+                post.stressorName,
                 style: TextStyle(
-                  fontSize: 12.sp,
-                  color: Colors.grey,
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xff29605E),
                 ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+              // Share Icon
+              Icon(
+                Icons.share_outlined,
+                color: const Color(0xff29605E),
+                size: 16.w,
               ),
             ],
           ),
-          SizedBox(height: 8.h),
-          Text(
-            post.title,
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w600,
-              color: Colors.black,
+
+          SizedBox(height: 4.h),
+
+          // ===== Post Text =====
+
+          Center(
+            child: Text(
+              post.title,
+              style: TextStyle(
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w600,
+                color: Colors.black,
+              ),
             ),
           ),
-          SizedBox(height: 8.h),
-          Text(
-            post.content,
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: Colors.black87,
+          SizedBox(height: 4.h),
+          Center(
+            child: Text(
+              post.content,
+              style: TextStyle(
+                fontSize: 13.sp,
+                color: Colors.black.withOpacity(0.75),
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
           ),
+
           SizedBox(height: 8.h),
+
+          // ===== Bottom Row (Comments + Time + Menu) =====
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(Icons.favorite_border, size: 16.w, color: Colors.grey),
-              SizedBox(width: 4.w),
-              Text("${post.likesCount}"),
-              SizedBox(width: 16.w),
-              Icon(Icons.comment_outlined, size: 16.w, color: Colors.grey),
-              SizedBox(width: 4.w),
-              Text("${post.commentsCount}"),
+              // Comment count (left side)
+              Row(
+                children: [
+                  Image.asset(
+                    'assets/image/Vector2.png',
+                    width: 18,
+                    height: 18,
+                  ),
+                  SizedBox(width: 4.w),
+                  Text(
+                    "${post.commentsCount}",
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      color: Colors.black.withOpacity(0.6),
+                    ),
+                  ),
+                ],
+              ),
+
+              // Right side (time + 3 dots)
+              Row(
+                children: [
+                  Text(
+                    post.createdAtFormatted,
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      color: Colors.grey,
+                    ),
+                  ),
+                  SizedBox(width: 6.w),
+                  Icon(
+                    Icons.more_horiz,
+                    size: 16.w,
+                    color: Colors.grey,
+                  ),
+                ],
+              ),
             ],
           ),
         ],
       ),
     );
   }
+  
 
   Color _parseColor(String colorString) {
     try {
