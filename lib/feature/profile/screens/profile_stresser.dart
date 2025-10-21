@@ -41,9 +41,9 @@ class StressLevelUI extends StatelessWidget {
 
               //* Dandiyan + Icons (Dynamic)
               Positioned(
-                top: -52,
+                top: -40,
                 left: 20.w,
-                right: 20.w,
+                // right: 10.w,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children:
@@ -56,7 +56,7 @@ class StressLevelUI extends StatelessWidget {
                         children: [
                           // 👆 Emoji/Icon from API
                           Container(
-                            padding: EdgeInsets.all(4.r),
+                            padding: EdgeInsets.all(1.r),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: controller.selectedIndex.value == index
@@ -69,11 +69,10 @@ class StressLevelUI extends StatelessWidget {
                                 width: 2,
                               ),
                             ),
-                            child: Text(
-                              item.emoji,
-                              style: TextStyle(
-                                fontSize: 16.sp,
-                              ),
+                            child: Image.network(
+                              item.emoji ?? "",
+                              height: 15,
+                              width: 15,
                             ),
                           ),
 

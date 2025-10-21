@@ -98,17 +98,17 @@ class _PostCartDetailState extends State<PostCartDetail> {
               padding: EdgeInsets.only(top: 30.h),
               child: Row(
                 children: [
-                  GestureDetector(
-                    onTap: () {
-                      changeHomeController.updateIndex(1);
-                    },
-                    child: Image.asset(
-                      "assets/image/Nyleena Bio (1) 1.png",
-                      height: 50.h,
-                      width: 50.w,
-                    ),
-                  ),
-                  SizedBox(width: 8.w),
+                  // GestureDetector(
+                  //   onTap: () {
+                  //     changeHomeController.updateIndex(1);
+                  //   },
+                  //   child: Image.asset(
+                  //     "assets/image/Nyleena Bio (1) 1.png",
+                  //     height: 50.h,
+                  //     width: 50.w,
+                  //   ),
+                  // ),
+                  // SizedBox(width: 8.w),
                   GestureDetector(
                     onTap: () {
                       Navigator.push(
@@ -140,8 +140,6 @@ class _PostCartDetailState extends State<PostCartDetail> {
           ],
         ),
       ),
-    
-    
       body: SingleChildScrollView(
         child: Obx(() {
           if (controller.isLoading.value) {
@@ -251,8 +249,8 @@ class _PostCartDetailState extends State<PostCartDetail> {
                                   ),
                                 ),
                                 const Spacer(),
-                                Image.asset('assets/image/Vectorshare.png',
-                                    width: 15, height: 15),
+                                // Image.asset('assets/image/Vectorshare.png',
+                                //     width: 15, height: 15),
                                 SizedBox(width: 4.w),
                                 Image.asset('assets/image/Vector (1).png',
                                     width: 12, height: 12),

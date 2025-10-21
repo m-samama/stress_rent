@@ -33,10 +33,10 @@ class StressLevelResponse {
 }
 
 class StressLevel {
-  final int levelNumber;
-  final String emoji;
-  final String description;
-  final String color;
+  final int? levelNumber;
+  final String? emoji;
+  final String? description;
+  final String? color;
 
   StressLevel({
     required this.levelNumber,
@@ -100,7 +100,7 @@ class StressLevelController extends GetxController {
 
     // 🔄 Update to backend
     await updateStressLevel(
-      level: selectedLevel,
+      level: selectedLevel??0,
       notes: "Feeling ${stressLevels[index].description}",
       isPublic: false,
     );

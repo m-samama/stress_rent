@@ -27,6 +27,8 @@ class Utils {
   // Auth Endpoints
   static const String singUp = '/auth/register';
   static const String login = '/auth/login';
+  static const String logout = '/auth/logout';
+
 
   static const String verifyOTP = '/auth/verify-otp/';
   static const String sendOtp = '/auth/send-otp';

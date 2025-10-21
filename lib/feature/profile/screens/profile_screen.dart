@@ -279,7 +279,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     profile.username == null ||
                                     profile.username!.isEmpty) {
                                   return Text(
-                                    "No profile found",
+                                    "Empty",
                                     style: TextStyle(
                                         color: Colors.red, fontSize: 16),
                                   );
@@ -322,7 +322,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           spacing: 4.w,
                           runSpacing: 8.h,
                           children: [
-                           
                             CustomOutlineButton(
                               onTap: () {
                                 Get.to(() => MyActivityScreen());
@@ -362,7 +361,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     }
 
                     if (profile == null) {
-                      return Text("No profile found");
+                      return Text("Empty");
                     }
 
                     return Container(
@@ -435,7 +434,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     }
 
                     if (profile == null) {
-                      return Text("No profile found");
+                      return Text("Empty");
                     }
 
                     return Container(
@@ -663,134 +662,253 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
 
               //* Profile Picture with Stress Level in Bottom Corner
-              Positioned(
-                left: 10,
-                top: responsiveHelper.responseTop(),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    //* 👤 Profile Avatar
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => EditProfile()),
-                        );
-                      },
-                      child: Obx(() {
-                        final profile = fetchProfile.profileResponse.value;
 
-                        if (fetchProfile.isProfileDetailsAvailable.value) {
-                          return const SizedBox(
-                            height: 105,
-                            width: 105,
-                            child: Center(child: CircularProgressIndicator()),
-                          );
-                        }
+              //* Profile Picture with Stress Level in Bottom Corner
+Positioned(
+  left: 10,
+  top: responsiveHelper.responseTop(),
+  child: Stack(
+    clipBehavior: Clip.none,
+    children: [
+      //* 👤 Profile Avatar
+      GestureDetector(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => EditProfile()),
+          );
+        },
+        child: Obx(() {
+          final profile = fetchProfile.profileResponse.value;
 
-                        if (profile == null) {
-                          return const SizedBox(
-                            height: 105,
-                            width: 105,
-                            child: Center(
-                              child: Text(
-                                "No profile found",
-                                style:
-                                    TextStyle(color: Colors.grey, fontSize: 14),
-                              ),
-                            ),
-                          );
-                        }
+          if (fetchProfile.isProfileDetailsAvailable.value) {
+            return const SizedBox(
+              height: 105,
+              width: 105,
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
 
-                        final avatarUrl = profile.avatar;
-                        final hasValidAvatar =
-                            avatarUrl != null && avatarUrl.isNotEmpty;
-
-                        return Container(
-                          height: 105.h,
-                          width: 105.w,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Color(0xffEEf0f8),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(2.0),
-                            child: ClipOval(
-                              child: hasValidAvatar
-                                  ? Image.network(
-                                      avatarUrl,
-                                      width: 108.w,
-                                      height: 108.h,
-                                      fit: BoxFit.cover,
-                                      errorBuilder:
-                                          (context, error, stackTrace) {
-                                        return const Center(
-                                          child: Text(
-                                            "No Profile",
-                                            style: TextStyle(
-                                                color: Colors.grey,
-                                                fontSize: 12),
-                                          ),
-                                        );
-                                      },
-                                    )
-                                  : const Center(
-                                      child: Text(
-                                        "No Profile",
-                                        style: TextStyle(
-                                            color: Colors.grey, fontSize: 12),
-                                      ),
-                                    ),
-                            ),
-                          ),
-                        );
-                      }),
-                    ),
-
-                    //* 💚 Stress Level (Bottom Right Corner)
-                    Positioned(
-                      bottom: 7,
-                      right: 7,
-                      child: Obx(() {
-                        final profile = fetchProfile.profileResponse.value;
-                        final stressLevel = profile?.stressLevel;
-
-                        if (stressLevel == null) {
-                          return const SizedBox(); // No stress level yet
-                        }
-
-                        final stressEmoji = stressLevel.emoji ?? "💆";
-                        final stressColor = stressLevel.color ?? "#ABDAE2";
-
-                        return Container(
-                          height: 33.h,
-                          width: 33.w,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Color(
-                              int.parse(stressColor.replaceFirst('#', '0xff')),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.2),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Center(
-                            child: Text(
-                              stressEmoji,
-                              style: TextStyle(fontSize: 18.sp),
-                            ),
-                          ),
-                        );
-                      }),
-                    ),
-                  ],
+          if (profile == null) {
+            return const SizedBox(
+              height: 105,
+              width: 105,
+              child: Center(
+                child: Text(
+                  "Empty",
+                  style: TextStyle(color: Colors.grey, fontSize: 14),
                 ),
               ),
+            );
+          }
+
+          final avatarUrl = profile.avatar;
+          final hasValidAvatar = avatarUrl != null && avatarUrl.isNotEmpty;
+
+          return Container(
+            height: 105.h,
+            width: 105.w,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: Color(0xffEEf0f8),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(2.0),
+              child: ClipOval(
+                child: hasValidAvatar
+                    ? Image.network(
+                        avatarUrl,
+                        width: 108.w,
+                        height: 108.h,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          // 👇 Default Asset Image if network fails
+                          return Image.asset(
+                            'assets/images/default_profile.png',
+                            fit: BoxFit.cover,
+                          );
+                        },
+                      )
+                    : Image.asset(
+                        // 👇 Default Asset Image if API returns no avatar
+                        'assets/images/default_profile.png',
+                        fit: BoxFit.cover,
+                      ),
+              ),
+            ),
+          );
+        }),
+      ),
+
+      //* 💚 Stress Level (Bottom Right Corner)
+      Positioned(
+        bottom: 5,
+        right: 3,
+        child: Obx(() {
+          final profile = fetchProfile.profileResponse.value;
+          final stressLevel = profile?.stressLevel;
+
+          if (stressLevel == null) {
+            return const SizedBox(); // No stress level yet
+          }
+
+          final stressEmoji = stressLevel.emoji ?? "💆";
+
+          return Container(
+            height: 33.h,
+            width: 33.w,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Center(
+              child: Image.network(
+                stressEmoji,
+                height: 21,
+                width: 21,
+              ),
+            ),
+          );
+        }),
+      ),
+    ],
+  ),
+),
+
+              // Positioned(
+              //   left: 10,
+              //   top: responsiveHelper.responseTop(),
+              //   child: Stack(
+              //     clipBehavior: Clip.none,
+              //     children: [
+              //       //* 👤 Profile Avatar
+              //       GestureDetector(
+              //         onTap: () {
+              //           Navigator.push(
+              //             context,
+              //             MaterialPageRoute(
+              //                 builder: (context) => EditProfile()),
+              //           );
+              //         },
+              //         child: Obx(() {
+              //           final profile = fetchProfile.profileResponse.value;
+
+              //           if (fetchProfile.isProfileDetailsAvailable.value) {
+              //             return const SizedBox(
+              //               height: 105,
+              //               width: 105,
+              //               child: Center(child: CircularProgressIndicator()),
+              //             );
+              //           }
+
+              //           if (profile == null) {
+              //             return const SizedBox(
+              //               height: 105,
+              //               width: 105,
+              //               child: Center(
+              //                 child: Text(
+              //                   "Empty",
+              //                   style:
+              //                       TextStyle(color: Colors.grey, fontSize: 14),
+              //                 ),
+              //               ),
+              //             );
+              //           }
+
+              //           final avatarUrl = profile.avatar;
+              //           final hasValidAvatar =
+              //               avatarUrl != null && avatarUrl.isNotEmpty;
+
+              //           return Container(
+              //             height: 105.h,
+              //             width: 105.w,
+              //             decoration: const BoxDecoration(
+              //               shape: BoxShape.circle,
+              //               color: Color(0xffEEf0f8),
+              //             ),
+              //             child: Padding(
+              //               padding: const EdgeInsets.all(2.0),
+              //               child: ClipOval(
+              //                 child: hasValidAvatar
+              //                     ? Image.network(
+              //                         avatarUrl,
+              //                         width: 108.w,
+              //                         height: 108.h,
+              //                         fit: BoxFit.cover,
+              //                         errorBuilder:
+              //                             (context, error, stackTrace) {
+              //                           return const Center(
+              //                             child: Text(
+              //                               "No Profile",
+              //                               style: TextStyle(
+              //                                   color: Colors.grey,
+              //                                   fontSize: 12),
+              //                             ),
+              //                           );
+              //                         },
+              //                       )
+              //                     : const Center(
+              //                         child: Text(
+              //                           "No Profile",
+              //                           style: TextStyle(
+              //                               color: Colors.grey, fontSize: 12),
+              //                         ),
+              //                       ),
+              //               ),
+              //             ),
+              //           );
+              //         }),
+              //       ),
+
+              //       //* 💚 Stress Level (Bottom Right Corner)
+              //       Positioned(
+              //         bottom: 5,
+              //         right: 3,
+              //         child: Obx(() {
+              //           final profile = fetchProfile.profileResponse.value;
+              //           final stressLevel = profile?.stressLevel;
+
+              //           if (stressLevel == null) {
+              //             return const SizedBox(); // No stress level yet
+              //           }
+
+              //           final stressEmoji = stressLevel.emoji ?? "💆";
+
+              //           return Container(
+              //             height: 33.h,
+              //             width: 33.w,
+              //             decoration: BoxDecoration(
+              //               shape: BoxShape.circle,
+              //               color: Colors.white,
+              //               boxShadow: [
+              //                 BoxShadow(
+              //                   color: Colors.black.withOpacity(0.2),
+              //                   blurRadius: 4,
+              //                   offset: const Offset(0, 2),
+              //                 ),
+              //               ],
+              //             ),
+              //             child: Center(
+              //               child: Image.network(
+              //                 stressEmoji,
+              //                 height: 21,
+              //                 width: 21,
+              //               ),
+              //             ),
+              //           );
+              //         }),
+              //       ),
+              //     ],
+              //   ),
+             
+              // ),
            
            
             ],
@@ -834,5 +952,148 @@ class _ProfileScreenState extends State<ProfileScreen> {
     double scale = difference / 50.0;
 
     return baseSpacing + (scale * spacingPer50px);
+  }
+}
+
+class ProfileShimmer extends StatelessWidget {
+  const ProfileShimmer({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Shimmer.fromColors(
+        baseColor: const Color(0xFFE0F2F1), // soft greenish base
+        highlightColor: const Color(0xFFF5FCFB), // subtle light glow
+        period: const Duration(milliseconds: 1200), // smooth shimmer speed
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// 🟩 Header Bar
+            Container(
+              height: 180.h,
+              color: Colors.white,
+            ),
+
+            SizedBox(height: 20.h),
+
+            /// 🟩 Profile Picture
+            Center(
+              child: Container(
+                height: 110.h,
+                width: 110.w,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+
+            SizedBox(height: 20.h),
+
+            /// 🟩 Username
+            Center(
+              child: Container(
+                height: 20.h,
+                width: 140.w,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10.r),
+                ),
+              ),
+            ),
+
+            SizedBox(height: 16.h),
+
+            /// 🟩 Bio Box
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Container(
+                height: 80.h,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+              ),
+            ),
+
+            SizedBox(height: 24.h),
+
+            /// 🟩 Stats Row
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: List.generate(2, (index) {
+                  return Column(
+                    children: [
+                      Container(
+                        height: 20.h,
+                        width: 40.w,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(6.r),
+                        ),
+                      ),
+                      SizedBox(height: 8.h),
+                      Container(
+                        height: 14.h,
+                        width: 60.w,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(6.r),
+                        ),
+                      ),
+                    ],
+                  );
+                }),
+              ),
+            ),
+
+            SizedBox(height: 24.h),
+
+            /// 🟩 Joy Items & Stressors
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildBox(),
+                  _buildBox(),
+                ],
+              ),
+            ),
+
+            SizedBox(height: 24.h),
+
+            /// 🟩 Latest Post
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Container(
+                height: 70.h,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+              ),
+            ),
+
+            SizedBox(height: 80.h),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBox() {
+    return Container(
+      width: 160.w,
+      height: 140.h,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8.r),
+      ),
+    );
   }
 }

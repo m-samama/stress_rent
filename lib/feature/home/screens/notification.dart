@@ -45,17 +45,17 @@ class _NotificationpostState extends State<Notificationpost> {
               padding: EdgeInsets.only(top: 30.h),
               child: Row(
                 children: [
-                  GestureDetector(
-                    onTap: () {
-                      changeHomeController.updateIndex(1);
-                    },
-                    child: Image.asset(
-                      "assets/image/Nyleena Bio (1) 1.png",
-                      height: 50.h,
-                      width: 50.w,
-                    ),
-                  ),
-                  SizedBox(width: 8.w),
+                  // GestureDetector(
+                  //   onTap: () {
+                  //     changeHomeController.updateIndex(1);
+                  //   },
+                  //   child: Image.asset(
+                  //     "assets/image/Nyleena Bio (1) 1.png",
+                  //     height: 50.h,
+                  //     width: 50.w,
+                  //   ),
+                  // ),
+                  // SizedBox(width: 8.w),
                   Image.asset(
                     "assets/image/bell.png",
                     height: 35.h,

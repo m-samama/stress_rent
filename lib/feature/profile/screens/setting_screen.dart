@@ -8,6 +8,7 @@ import 'package:stress_rant/core/utils/size_config.dart';
 import 'package:stress_rant/feature/auth/screens/sign_in_screen.dart';
 import 'package:stress_rant/feature/bottom_nav/widgets/bottom_nav_btn.dart';
 import 'package:stress_rant/feature/home/screens/notification.dart';
+import 'package:stress_rant/feature/profile/controller/logout_controller.dart';
 import 'package:stress_rant/feature/profile/screens/about_screen.dart';
 import 'package:stress_rant/feature/profile/screens/account_details.dart';
 import 'package:stress_rant/feature/profile/screens/help_screen.dart';
@@ -26,6 +27,7 @@ class SettingScreen extends StatelessWidget {
   final navController = Get.find<BottomNavController>();
 
   final controller = Get.find<ChangeProfileController>();
+  final logoutController = Get.put(LogoutController());
 
   @override
   Widget build(BuildContext context) {
@@ -226,11 +228,8 @@ class SettingScreen extends StatelessWidget {
                                   width: 16.w,
                                 ),
                                 CustomButton(
-                                  onTap: () {
-                                    navController.currentIndex.value = 0;
-                                    controller.currentIndex.value = 0;
-                                    Get.offAll(SignInScreen());
-                                    debugPrint("You have just pressed!");
+                                  onTap: () async {
+                                    await logoutController.logoutUser();
                                   },
                                   text: "YES",
                                   width: 150.w,
@@ -238,13 +237,19 @@ class SettingScreen extends StatelessWidget {
                                   textFontSize: 15.sp,
                                   textFontWeight: FontWeight.w400,
                                   borderRadius: 6.r,
-                                  child: Text(
-                                    "YES",
-                                    style: GoogleFonts.dmSans(
-                                        fontSize: 18.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.white),
-                                  ),
+                                  child: Obx(() {
+                                    return logoutController.isLoggingOut.value
+                                        ? const CircularProgressIndicator(
+                                            color: Colors.white)
+                                        : Text(
+                                            "YES",
+                                            style: GoogleFonts.dmSans(
+                                              fontSize: 18.sp,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.white,
+                                            ),
+                                          );
+                                  }),
                                 ),
                               ],
                             ),

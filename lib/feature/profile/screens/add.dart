@@ -225,7 +225,7 @@ class _StressorsSelectionScreenState extends State<StressorsSelectionScreen> {
                     Expanded(
                       child: CustomText(
                         align: TextAlign.start,
-                        txt: "What gives you Stressors?",
+                        txt: "Stressors?",
                         fontSize: 24,
                         color: Colors.black,
                         fontWeight: FontWeight.bold,
