@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:shimmer/shimmer.dart';
+import 'package:stress_rant/core/utils/app_colors.dart';
 import 'package:stress_rant/feature/auth/controller/profile_stresser_controller.dart';
 
 class StressLevelUI extends StatelessWidget {
@@ -9,21 +11,43 @@ class StressLevelUI extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(StressLevelController());
-    final double width = MediaQuery.of(context).size.width;
+    final double heartSize = 32.w;
 
     return Obx(() {
+      // Loader
       if (controller.isLoading.value) {
-        return const Center(child: CircularProgressIndicator());
+        return const StressLevelShimmer();
       }
 
+      // Empty
       if (controller.stressLevels.isEmpty) {
         return const Center(child: Text("No Stress Levels Found"));
+      }
+
+      // ✅ Generate bar keys only once (when list changes)
+      if (controller.barKeys.isEmpty ||
+          controller.barKeys.length != controller.stressLevels.length) {
+        controller.barKeys = List.generate(
+          controller.stressLevels.length,
+          (_) => GlobalKey(),
+        );
+
+        // Set initial heart position after first frame
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final firstBox = controller
+              .barKeys[controller.selectedIndex.value].currentContext
+              ?.findRenderObject() as RenderBox?;
+          if (firstBox != null) {
+            final pos = firstBox.localToGlobal(Offset.zero);
+            controller.heartLeft.value =
+                pos.dx + (firstBox.size.width / 2) - (heartSize / 2);
+          }
+        });
       }
 
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          //* Base Stack for icons, sticks & heart
           Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.center,
@@ -32,101 +56,121 @@ class StressLevelUI extends StatelessWidget {
               Container(
                 height: 50.h,
                 width: double.infinity,
-                margin: EdgeInsets.symmetric(horizontal: 16.w),
+                margin: EdgeInsets.symmetric(horizontal: 4.w),
                 decoration: BoxDecoration(
                   color: const Color(0xffCDEAF2),
                   borderRadius: BorderRadius.circular(16.r),
                 ),
               ),
 
-              //* Dandiyan + Icons (Dynamic)
+              //* Bars + Emojis
               Positioned(
                 top: -40,
-                left: 20.w,
-                // right: 10.w,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children:
-                      List.generate(controller.stressLevels.length, (index) {
-                    final item = controller.stressLevels[index];
+                left: 0,
+                right: 0,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: List.generate(
+                      controller.stressLevels.length,
+                      (index) {
+                        final item = controller.stressLevels[index];
 
-                    return GestureDetector(
-                      onTap: () => controller.selectBar(index),
-                      child: Column(
-                        children: [
-                          // 👆 Emoji/Icon from API
-                          Container(
-                            padding: EdgeInsets.all(1.r),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: controller.selectedIndex.value == index
-                                  ? Colors.blue.shade100
-                                  : Colors.transparent,
-                              border: Border.all(
-                                color: controller.selectedIndex.value == index
-                                    ? Colors.blueAccent
-                                    : Colors.transparent,
-                                width: 2,
-                              ),
-                            ),
-                            child: Image.network(
-                              item.emoji ?? "",
-                              height: 15,
-                              width: 15,
-                            ),
-                          ),
+                        return GestureDetector(
+                          onTap: () async {
+                            controller.selectBar(index);
 
-                          SizedBox(height: 4.h),
-
-                          // 👇 Dandi (same as image)
-                          Container(
-                            height: 68.h,
-                            width: 5.w,
-                            decoration: BoxDecoration(
-                              color: const Color(0xffABDAE2),
-                              borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(8.r),
-                                bottom: Radius.circular(8.r),
-                              ),
-                              gradient: const LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Color(0xffB2E0EA),
-                                  Color(0xffA3D4DD),
-                                ],
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.15),
-                                  spreadRadius: 0.5,
-                                  blurRadius: 2.5,
-                                  offset: Offset(0, 1.8),
+                            // Ensure UI frame is ready before calculating
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              final box = controller
+                                  .barKeys[index].currentContext
+                                  ?.findRenderObject() as RenderBox?;
+                              if (box != null) {
+                                final pos = box.localToGlobal(Offset.zero);
+                                controller.heartLeft.value = pos.dx +
+                                    (box.size.width / 2) -
+                                    (heartSize / 2);
+                              }
+                            });
+                          },
+                          child: Column(
+                            key: controller.barKeys[index],
+                            children: [
+                              Container(
+                                padding: EdgeInsets.all(1.r),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: controller.selectedIndex.value == index
+                                      ? Colors.blue.shade100
+                                      : Colors.transparent,
+                                  border: Border.all(
+                                    color:
+                                        controller.selectedIndex.value == index
+                                            ? Colors.blueAccent
+                                            : Colors.transparent,
+                                    width: 2,
+                                  ),
                                 ),
-                              ],
-                            ),
+                                child: Image.network(
+                                  item.emoji ?? "",
+                                  height: 14,
+                                  width: 14,
+                                  errorBuilder: (_, __, ___) =>
+                                      const Icon(Icons.error, size: 14),
+                                ),
+                              ),
+                              SizedBox(height: 4.h),
+                              Container(
+                                height: 68.h,
+                                width: 5.w,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xffABDAE2),
+                                  borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(8.r),
+                                    bottom: Radius.circular(8.r),
+                                  ),
+                                  gradient: const LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Color(0xffB2E0EA),
+                                      Color(0xffA3D4DD),
+                                    ],
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.15),
+                                      spreadRadius: 0.5,
+                                      blurRadius: 2.5,
+                                      offset: const Offset(0, 1.8),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    );
-                  }),
+                        );
+                      },
+                    ),
+                  ),
                 ),
               ),
 
-              //* Heart (Animated Move on Tap)
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeInOut,
-                top: 10,
-                left: (width * 0.09) +
-                    (controller.selectedIndex.value *
-                        ((width - 100) / controller.stressLevels.length)),
-                child: Image.asset(
-                  "assets/image/heart_image.png",
-                  height: 32.h,
-                  width: 32.w,
-                ),
-              ),
+              //* ❤️ Heart (Animated)
+              Obx(() {
+                return AnimatedPositioned(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOut,
+                  top: 10,
+                  left: controller.heartLeft.value,
+                  child: Image.asset(
+                    "assets/image/heart_image.png",
+                    height: heartSize,
+                    width: heartSize,
+                  ),
+                );
+              }),
             ],
           ),
         ],
@@ -135,164 +179,88 @@ class StressLevelUI extends StatelessWidget {
   }
 }
 
-// class StressLevelBarUI extends StatelessWidget {
-//   const StressLevelBarUI({super.key});
+class StressLevelShimmer extends StatelessWidget {
+  const StressLevelShimmer({super.key});
 
-//   double returnResponsiveSpacing(double width) {
-//     if (width < 350) return 35;
-//     if (width < 400) return 40;
-//     return 45;
-//   }
+  @override
+  Widget build(BuildContext context) {
+    final double heartSize = 32.w;
+    final screenWidth = MediaQuery.maybeOf(context)?.size.width ?? 360.w;
 
-//   @override
-//   Widget build(BuildContext context) {
-//     final controller = Get.put(StressLevelController());
-//     final width = MediaQuery.of(context).size.width;
+    return Shimmer.fromColors(
+      baseColor: const Color(0xFFD6F0FA),
+      highlightColor: const Color(0xFFF0F9FF),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              //* Base bar background
+              Container(
+                height: 50.h,
+                width: double.infinity,
+                margin: EdgeInsets.symmetric(horizontal: 4.w),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryColor,
+                  borderRadius: BorderRadius.circular(16.r),
+                ),
+              ),
 
-//     return Obx(() {
-//       if (controller.isLoading.value) {
-//         return const Center(child: CircularProgressIndicator());
-//       }
+              //* Fake emoji circles + bars
+              Positioned(
+                top: -40,
+                left: 0,
+                right: 0,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: List.generate(6, (index) {
+                      return Column(
+                        children: [
+                          Container(
+                            height: 18,
+                            width: 18,
+                            decoration: const BoxDecoration(
+                              color: AppColors.primaryColor,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          SizedBox(height: 4.h),
+                          Container(
+                            height: 68.h,
+                            width: 5.w,
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryColor,
+                              borderRadius: BorderRadius.circular(8.r),
+                            ),
+                          ),
+                        ],
+                      );
+                    }),
+                  ),
+                ),
+              ),
 
-//       final icons = controller.stressLevels;
-//       if (icons.isEmpty) return const SizedBox();
-
-//       return Stack(
-//         clipBehavior: Clip.none,
-//         children: [
-//           //* Base container
-//           Container(
-//             height: 50.h,
-//             width: double.infinity,
-//             margin: EdgeInsets.symmetric(horizontal: 8.r),
-//             decoration: BoxDecoration(
-//               color: const Color(0xffABDAE2),
-//               borderRadius: BorderRadius.circular(16.r),
-//             ),
-//           ),
-
-//           //* Vertical bars
-//           for (int i = 0; i < icons.length; i++)
-//             Positioned(
-//               top: -36,
-//               left: 16.0 + (i * returnResponsiveSpacing(width)),
-//               child: Column(
-//                 children: [
-//                   Stack(
-//                     clipBehavior: Clip.none,
-//                     alignment: Alignment.center,
-//                     children: [
-//                       // 👆 Bubble (description)
-//                       Obx(() => controller.selectedIndex.value == i
-//                           ? Positioned(
-//                               top: -30,
-//                               child: Container(
-//                                 padding: const EdgeInsets.symmetric(
-//                                     horizontal: 8, vertical: 4),
-//                                 decoration: BoxDecoration(
-//                                   color: Colors.white,
-//                                   borderRadius: BorderRadius.circular(12),
-//                                   boxShadow: [
-//                                     BoxShadow(
-//                                       color: Colors.black.withOpacity(0.2),
-//                                       blurRadius: 4,
-//                                       offset: const Offset(0, 2),
-//                                     ),
-//                                   ],
-//                                 ),
-//                                 child: Text(
-//                                   icons[i].description,
-//                                   style: TextStyle(
-//                                     fontSize: 12.sp,
-//                                     fontWeight: FontWeight.w500,
-//                                     color: Colors.black,
-//                                   ),
-//                                 ),
-//                               ),
-//                             )
-//                           : const SizedBox()),
-
-//                       // 👇 Icon (emoji)
-//                       GestureDetector(
-//                         onTap: () {
-//                           controller.selectBar(i);
-//                         },
-//                         child: Container(
-//                           padding: const EdgeInsets.all(6),
-//                           decoration: BoxDecoration(
-//                             shape: BoxShape.circle,
-//                             border: Border.all(
-//                               color: controller.selectedIndex.value == i
-//                                   ? Colors.blueAccent
-//                                   : Colors.transparent,
-//                               width: 2,
-//                             ),
-//                           ),
-//                           child: Text(
-//                             icons[i].emoji,
-//                             style: const TextStyle(fontSize: 22),
-//                           ),
-//                         ),
-//                       ),
-//                     ],
-//                   ),
-
-//                   SizedBox(height: 3.h),
-
-//                   // 👇 Stick/Bar
-//                   GestureDetector(
-//                     onTap: () {
-//                       controller.selectBar(i);
-//                     },
-//                     child: Container(
-//                       height: 60.h,
-//                       width: 5.w,
-//                       decoration: BoxDecoration(
-//                         color: _hexToColor(icons[i].color),
-//                         borderRadius: BorderRadius.circular(2.r),
-//                         boxShadow: [
-//                           BoxShadow(
-//                             color: Colors.black.withOpacity(0.2),
-//                             spreadRadius: 0.5,
-//                             blurRadius: 2.5,
-//                             offset: const Offset(0, 2.7),
-//                           ),
-//                         ],
-//                       ),
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             ),
-
-//           //* ❤️ Circular button that moves with selection
-//           Obx(() {
-//             return AnimatedPositioned(
-//               duration: const Duration(milliseconds: 300),
-//               curve: Curves.easeInOut,
-//               top: 7.5,
-//               left: 18 +
-//                   (controller.selectedIndex.value *
-//                       returnResponsiveSpacing(width)) -
-//                   10,
-//               child: GestureDetector(
-//                 onTap: () {
-//                   debugPrint("Heart tapped on level ${controller.selectedIndex.value + 1}");
-//                 },
-//                 child: Image.asset(
-//                   "assets/image/heart_image.png",
-//                   height: 40.38.h,
-//                   width: 41.w,
-//                 ),
-//               ),
-//             );
-//           }),
-//         ],
-//       );
-//     });
-//   }
-
-//   Color _hexToColor(String code) {
-//     return Color(int.parse(code.substring(1, 7), radix: 16) + 0xFF000000);
-//   }
-// }
+              //* Fake heart shimmer (safe width)
+              Positioned(
+                top: 10,
+                left: screenWidth / 2 - (heartSize / 2),
+                child: Container(
+                  height: heartSize,
+                  width: heartSize,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primaryColor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

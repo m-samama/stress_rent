@@ -53,21 +53,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
     return Scaffold(
       backgroundColor: Color(0xffF0F9FF),
-      appBar: AppBar(
-        backgroundColor: AppColors.primaryColor,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Image.asset(
-          "assets/image/stress_rant_home.png",
-          width: 136.w,
-          height: 40.h,
-          fit: BoxFit.contain,
-        ),
-        centerTitle: true,
-        elevation: 0,
-      ),
+
       body: RefreshIndicator(
         color: AppColors.primaryColor,
         onRefresh: () async {
@@ -562,6 +548,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
   
 
+  // ignore: unused_element
   Color _parseColor(String colorString) {
     try {
       return Color(int.parse(colorString.replaceAll('#', '0xFF')));

@@ -332,19 +332,19 @@ class _EditProfileState extends State<EditProfile> {
                                     ? Image.network(
                                         profile!.avatar!,
                                         fit: BoxFit.cover,
-                                        width: 108.w,
-                                        height: 108.h,
+                                        width: 120.w,
+                                        height: 120.h,
                                         errorBuilder: (_, __, ___) =>
                                             Image.asset(
-                                          "assets/image/profile_picture.png",
-                                          width: 108.w,
-                                          height: 108.h,
+                                          "assets/image/default.png",
+                                          width: 120.w,
+                                          height: 120.h,
                                         ),
                                       )
                                     : Image.asset(
-                                        "assets/image/profile_picture.png",
-                                        width: 108.w,
-                                        height: 108.h,
+                                        "assets/image/default.png",
+                                        width: 120.w,
+                                        height: 120.h,
                                       ),
                               ),
                             ),

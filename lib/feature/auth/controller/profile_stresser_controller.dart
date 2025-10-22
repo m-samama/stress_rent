@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
@@ -62,6 +63,8 @@ class StressLevelController extends GetxController {
   var selectedIndex = 0.obs;
   var isLoading = false.obs;
   var isUpdating = false.obs;
+  var heartLeft = 0.0.obs;
+  List<GlobalKey> barKeys = [];
 
   final prefs = SharedPreferencesHelper();
 
@@ -100,13 +103,12 @@ class StressLevelController extends GetxController {
 
     // 🔄 Update to backend
     await updateStressLevel(
-      level: selectedLevel??0,
+      level: selectedLevel ?? 0,
       notes: "Feeling ${stressLevels[index].description}",
       isPublic: false,
     );
   }
 
-  /// ✅ Update Stress Level (POST)
   Future<void> updateStressLevel({
     required int level,
     required String notes,
@@ -160,41 +162,3 @@ class StressLevelController extends GetxController {
     }
   }
 }
-
-
-// class StressLevelController extends GetxController {
-//   var stressLevels = <StressLevel>[].obs;
-//   var selectedIndex = 0.obs;
-//   var isLoading = false.obs;
-
-//   Future<void> fetchStressLevels() async {
-//     const url = 'https://stressrantapi.zillowdigital.com/api/v1/stress-levels/';
-//     try {
-//       isLoading(true);
-//       final response = await http.get(Uri.parse(url));
-
-//       if (response.statusCode == 200) {
-//         final data = json.decode(response.body);
-//         final parsed = StressLevelResponse.fromJson(data);
-//         stressLevels.assignAll(parsed.levels);
-//       } else {
-//         Get.snackbar('Error', 'Failed to fetch stress levels');
-//       }
-//     } catch (e) {
-//       Get.snackbar('Error', e.toString());
-//     } finally {
-//       isLoading(false);
-//     }
-//   }
-
-//   void selectBar(int index) {
-//     selectedIndex.value = index;
-//   }
-
-//   @override
-//   void onInit() {
-//     super.onInit();
-//     fetchStressLevels();
-//   }
-// }
-

@@ -177,6 +177,228 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+/// ---------- FEED TILE ----------
+class FeedTile extends StatefulWidget {
+  final String postId;
+  final FeedItem item;
+  const FeedTile({super.key, required this.postId, required this.item});
+
+  @override
+  State<FeedTile> createState() => _FeedTileState();
+}
+
+class _FeedTileState extends State<FeedTile> {
+  final FetchPostController postController = Get.find<FetchPostController>();
+
+  String timeAgo(DateTime dt) {
+    final diff = DateTime.now().difference(dt);
+    if (diff.inDays > 0) return "${diff.inDays}d";
+    if (diff.inHours > 0) return "${diff.inHours}h";
+    if (diff.inMinutes > 0) return "${diff.inMinutes}m";
+    return "now";
+  }
+
+  /// REPORT
+  Future<void> handleReport() async {
+    await postController.reportUser(
+      reportedUserId: widget.item.userId,
+      reportType: "HARASSMENT", // default
+      description: "Inappropriate content reported",
+    );
+
+    // Agar successfully report ho gaya to us post ko remove kar do
+    postController.posts.removeWhere((p) => p.id == widget.postId);
+  }
+
+  /// BLOCK
+  Future<void> handleBlock() async {
+    await postController.blockUser(
+      blockedUserId: widget.item.userId,
+      reason: "HARASSMENT", // or "SPAM"
+      notes: "User was sending spam messages",
+    );
+
+    // Agar successfully block ho gaya to post ko hata do
+    postController.posts.removeWhere((p) => p.id == widget.postId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => PostCartDetail(postId: widget.postId),
+            ),
+          );
+        },
+        child: Card(
+          color: Colors.white,
+          margin: const EdgeInsets.symmetric(vertical: 6),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+            side: const BorderSide(color: Color(0xffE0F0F5)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        if (widget.item.userId.isNotEmpty) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  UserProfileScreen(userId: widget.item.userId),
+                            ),
+                          );
+                        }
+                      },
+                      child: Image.asset(
+                        widget.item.avatarPng,
+                        width: 28,
+                        height: 28,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          if (widget.item.userId.isNotEmpty) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => UserProfileScreen(
+                                    userId: widget.item.userId),
+                              ),
+                            );
+                          }
+                        },
+                        child: Text(
+                          widget.item.username,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primaryColordark,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      widget.item.title,
+                      style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black),
+                    ),
+                    const Spacer(),
+                    Image.asset(
+                      'assets/image/Vector.png',
+                      width: 18,
+                      height: 18,
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 36, right: 8, top: 2),
+                  child: Text(
+                    widget.item.snippet,
+                    style: const TextStyle(fontSize: 13, color: Colors.black87),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsets.only(left: 12, right: 8),
+                  child: Row(
+                    children: [
+                      Text("${widget.item.comments}",
+                          style: const TextStyle(
+                              fontSize: 12, color: Colors.black)),
+                      const SizedBox(width: 4),
+                      Image.asset(
+                        'assets/image/Vector2.png',
+                        width: 18,
+                        height: 18,
+                      ),
+                      const Spacer(),
+
+                      /// ======= Popup Menu =======
+                      PopupMenuButton<String>(
+                        color: Colors.white,
+                        offset: const Offset(-20, 0),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        elevation: 3,
+                        padding: EdgeInsets.zero,
+                        onSelected: (value) async {
+                          if (value == "Report") {
+                            await handleReport();
+                          } else if (value == "Block") {
+                            await handleBlock();
+                          }
+                        },
+                        itemBuilder: (context) => [
+                          const PopupMenuItem<String>(
+                            value: "Report",
+                            height: 34,
+                            child: Align(
+                              alignment: Alignment.center,
+                              child: Text(
+                                "Report",
+                                style: TextStyle(
+                                  color: Colors.red,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const PopupMenuItem<String>(
+                            value: "Block",
+                            height: 34,
+                            child: Align(
+                              alignment: Alignment.center,
+                              child: Text(
+                                "Block",
+                                style: TextStyle(
+                                  color: Colors.red,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                        child: Image.asset(
+                          'assets/image/Vector (1).png',
+                          width: 15,
+                          height: 15,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        timeAgo(widget.item.postedAt),
+                        style:
+                            const TextStyle(fontSize: 12, color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// ---------- HIGHLIGHT CARD CAROUSEL ----------
 
 class HighlightCardCarousel extends StatefulWidget {
@@ -373,206 +595,6 @@ class _HighlightCardCarouselState extends State<HighlightCardCarousel> {
               ],
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// ---------- FEED TILE ----------
-class FeedTile extends StatefulWidget {
-  final String postId;
-  final FeedItem item;
-  const FeedTile({super.key, required this.postId, required this.item});
-
-  @override
-  State<FeedTile> createState() => _FeedTileState();
-}
-
-class _FeedTileState extends State<FeedTile> {
-  String timeAgo(DateTime dt) {
-    final diff = DateTime.now().difference(dt);
-    if (diff.inDays > 0) return "${diff.inDays}d";
-    if (diff.inHours > 0) return "${diff.inHours}h";
-    if (diff.inMinutes > 0) return "${diff.inMinutes}m";
-    return "now";
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: InkWell(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => PostCartDetail(postId: widget.postId),
-            ),
-          );
-        },
-        child: Card(
-          color: Colors.white,
-          margin: const EdgeInsets.symmetric(vertical: 6),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-            side: const BorderSide(color: Color(0xffE0F0F5)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () {
-                        if (widget.item.userId.isNotEmpty) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  UserProfileScreen(userId: widget.item.userId),
-                            ),
-                          );
-                        }
-                      },
-                      child: Image.asset(
-                        widget.item.avatarPng,
-                        width: 28,
-                        height: 28,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {
-                          if (widget.item.userId.isNotEmpty) {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => UserProfileScreen(
-                                    userId: widget.item.userId),
-                              ),
-                            );
-                          }
-                        },
-                        child: Text(
-                          widget.item.username,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primaryColordark,
-                          ),
-                        ),
-                      ),
-                    ),
-                    Text(
-                      widget.item.title,
-                      style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black),
-                    ),
-                    const Spacer(),
-                    Image.asset(
-                      'assets/image/Vector.png',
-                      width: 18,
-                      height: 18,
-                    ),
-                  ],
-                ),
-                //
-                Padding(
-                  padding: const EdgeInsets.only(left: 36, right: 8, top: 2),
-                  child: Text(
-                    widget.item.snippet,
-                    style: const TextStyle(fontSize: 13, color: Colors.black87),
-                  ),
-                ),
-                //
-                const SizedBox(height: 6),
-                Padding(
-                  padding: const EdgeInsets.only(left: 12, right: 8),
-                  child: Row(
-                    children: [
-                      Text("${widget.item.comments}",
-                          style: const TextStyle(
-                              fontSize: 12, color: Colors.black)),
-                      gapW4,
-                      Image.asset(
-                        'assets/image/Vector2.png',
-                        width: 18,
-                        height: 18,
-                      ),
-                      const Spacer(),
-                      PopupMenuButton<String>(
-                        color: Colors.white,
-                        offset: const Offset(
-                            -20, 0), // 👈 Adjusted for better right alignment
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        elevation: 3,
-                        padding: EdgeInsets
-                            .zero, // removes default menu button padding
-
-                        onSelected: (value) {
-                          if (value == "Report") {
-                            debugPrint("Report clicked");
-                          } else if (value == "Block") {
-                            debugPrint("Block clicked");
-                          }
-                        },
-
-                        itemBuilder: (context) => [
-                          PopupMenuItem<String>(
-                            value: "Report",
-                            height: 34,
-                            child: Align(
-                              alignment:
-                                  Alignment.center, // proper left alignment
-                              child: Text(
-                                "Report",
-                                style: const TextStyle(
-                                  color: Colors.red,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                          ),
-                          PopupMenuItem<String>(
-                            value: "Block",
-                            height: 34,
-                            child: Align(
-                              alignment: Alignment.center,
-                              child: Text(
-                                "Block",
-                                style: const TextStyle(
-                                  color: Colors.red,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-
-                        child: Image.asset(
-                          'assets/image/Vector (1).png',
-                          width: 15,
-                          height: 15,
-                        ), // 3-dot menu icon
-                      ),
-                      const SizedBox(width: 4),
-                      Text(timeAgo(widget.item.postedAt),
-                          style: const TextStyle(
-                              fontSize: 12, color: Colors.grey)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );

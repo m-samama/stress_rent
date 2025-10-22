@@ -2,14 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:stress_rant/core/utils/app_colors.dart';
 import 'package:stress_rant/feature/bottom_nav/screens/screens.dart';
+import 'package:stress_rant/feature/post/screens/post_screen.dart';
 import '../../../../core/utils/size_config.dart';
 import '../controller/bottom_nav_controller.dart';
 import '../widgets/bottom_nav_btn.dart';
 
-class HomeNavScreen extends StatelessWidget {
-  final controller = Get.find<BottomNavController>();
-
+class HomeNavScreen extends StatefulWidget {
   HomeNavScreen({super.key});
+
+  @override
+  State<HomeNavScreen> createState() => _HomeNavScreenState();
+}
+
+class _HomeNavScreenState extends State<HomeNavScreen> {
+  final controller = Get.find<BottomNavController>();
 
   @override
   Widget build(BuildContext context) {
@@ -121,35 +127,42 @@ class HomeNavScreen extends StatelessWidget {
             top: -AppSizes.blockSizeHorizontal * 6,
             left: (AppSizes.screenWidth / 2) -
                 (AppSizes.blockSizeHorizontal * 7.2),
-            child: Column(
-              children: [
-                FloatingActionButton(
-                  onPressed: () {
-                    controller.updateSelectedBar();
-                  },
-                  backgroundColor: AppColors.primaryColor,
-                  shape: const CircleBorder(),
-                  child: const Icon(
-                    Icons.add,
-                    color: Colors.white,
+            child: GestureDetector(
+              onTap: () {
+// controller.updateSelectedBar();
+                Navigator.push(context,
+                    MaterialPageRoute(builder: (context) => PostScreen()));
+              },
+              child: Column(
+                children: [
+                  FloatingActionButton(
+                    onPressed: () {
+                      controller.updateSelectedBar();
+                    },
+                    backgroundColor: AppColors.primaryColor,
+                    shape: const CircleBorder(),
+                    child: const Icon(
+                      Icons.add,
+                      color: Colors.white,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Obx(
-                  () {
-                    return controller.currentIndex.value == 2
-                        ? Container(
-                            height: AppSizes.blockSizeHorizontal * 0.8,
-                            width: AppSizes.blockSizeHorizontal * 12,
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryColor,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          )
-                        : SizedBox();
-                  },
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  Obx(
+                    () {
+                      return controller.currentIndex.value == 2
+                          ? Container(
+                              height: AppSizes.blockSizeHorizontal * 0.8,
+                              width: AppSizes.blockSizeHorizontal * 12,
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryColor,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            )
+                          : SizedBox();
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ],

@@ -73,7 +73,7 @@ class PostScreen extends StatelessWidget {
                 children: [
                   GestureDetector(
                     onTap: () {
-                      //* Your actions
+                      Get.back();
                     },
                     child: Icon(Icons.arrow_back_ios_sharp),
                   ),

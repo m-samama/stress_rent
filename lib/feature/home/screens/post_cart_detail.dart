@@ -320,11 +320,16 @@ class _PostCartDetailState extends State<PostCartDetail> {
     );
   }
 
-  // ✅ comment row with fixed reply field toggle
   Widget _commentRow(CommentModel c, {bool isReply = false}) {
     replyControllers.putIfAbsent(c.id ?? '', () => TextEditingController());
     final replyController = replyControllers[c.id ?? '']!;
     final isVisible = showReplyFieldMap[c.id ?? ''] ?? false;
+
+    // ✅ Local reactive states for like/dislike
+    final RxBool isLiked = false.obs;
+    final RxBool isDisliked = false.obs;
+    final RxInt likeCount = (c.likesCount ?? 0).obs;
+    final RxInt dislikeCount = 0.obs;
 
     return Obx(() {
       final visible = showReplyFieldMap[c.id ?? ''] ?? false;
@@ -345,6 +350,7 @@ class _PostCartDetailState extends State<PostCartDetail> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Username + Time
                   Row(
                     children: [
                       Expanded(
@@ -362,22 +368,100 @@ class _PostCartDetailState extends State<PostCartDetail> {
                               fontSize: 12.sp, color: Colors.black54)),
                     ],
                   ),
+
                   const SizedBox(height: 4),
+
+                  // Comment text
                   Text(c.content ?? "",
                       style: TextStyle(fontSize: 14.sp, color: Colors.black54)),
+
                   const SizedBox(height: 6),
+
+                  // --- Like / Dislike Row ---
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Image.asset('assets/image/Iconup.png',
-                          width: 18, height: 18, color: Colors.black54),
+                      // 👍 Like
+                      GestureDetector(
+                        onTap: () {
+                          if (isLiked.value) {
+                            isLiked.value = false;
+                            likeCount.value--;
+                          } else {
+                            isLiked.value = true;
+                            likeCount.value++;
+                            if (isDisliked.value) {
+                              isDisliked.value = false;
+                              dislikeCount.value--;
+                            }
+                          }
+                        },
+                        child: Row(
+                          children: [
+                            Image.asset(
+                              'assets/image/Iconup.png',
+                              width: 18,
+                              height: 18,
+                              color: isLiked.value
+                                  ? AppColors.primaryColor
+                                  : Colors.black54,
+                            ),
+                            SizedBox(width: 4.w),
+                            Text(
+                              "${likeCount.value}",
+                              style: TextStyle(
+                                  fontSize: 12.sp, color: Colors.black54),
+                            ),
+                          ],
+                        ),
+                      ),
+
                       SizedBox(width: 12.w),
-                      Image.asset('assets/image/Icondown.png',
-                          width: 18, height: 18, color: Colors.black54),
+
+                      // 👎 Dislike
+                      GestureDetector(
+                        onTap: () {
+                          if (isDisliked.value) {
+                            isDisliked.value = false;
+                            dislikeCount.value--;
+                          } else {
+                            isDisliked.value = true;
+                            dislikeCount.value++;
+                            if (isLiked.value) {
+                              isLiked.value = false;
+                              likeCount.value--;
+                            }
+                          }
+                        },
+                        child: Row(
+                          children: [
+                            Image.asset(
+                              'assets/image/Icondown.png',
+                              width: 18,
+                              height: 18,
+                              color: isDisliked.value
+                                  ? Colors.redAccent
+                                  : Colors.black54,
+                            ),
+                            SizedBox(width: 4.w),
+                            Text(
+                              "${dislikeCount.value}",
+                              style: TextStyle(
+                                  fontSize: 12.sp, color: Colors.black54),
+                            ),
+                          ],
+                        ),
+                      ),
+
                       SizedBox(width: 12.w),
+
+                      // 💬 Comment icon
                       Image.asset('assets/image/Vector.png',
                           width: 15, height: 15),
+
                       SizedBox(width: 12.w),
+
+                      // ↩️ Reply toggle
                       GestureDetector(
                         onTap: () {
                           showReplyFieldMap[c.id ?? ''] = !visible;
@@ -387,6 +471,7 @@ class _PostCartDetailState extends State<PostCartDetail> {
                       ),
                     ],
                   ),
+
                   if (visible) ...[
                     const SizedBox(height: 10),
                     TextField(
@@ -429,6 +514,124 @@ class _PostCartDetailState extends State<PostCartDetail> {
       );
     });
   }
+
+  // ✅ comment row with fixed reply field toggle
+  // Widget _commentRow(CommentModel c, {bool isReply = false}) {
+  //   replyControllers.putIfAbsent(c.id ?? '', () => TextEditingController());
+  //   final replyController = replyControllers[c.id ?? '']!;
+  //   final isVisible = showReplyFieldMap[c.id ?? ''] ?? false;
+
+  //   return Obx(() {
+  //     final visible = showReplyFieldMap[c.id ?? ''] ?? false;
+
+  //     return Container(
+  //       padding: EdgeInsets.fromLTRB(isReply ? 36 : 12, 10, 12, 10),
+  //       decoration: const BoxDecoration(
+  //         border:
+  //             Border(bottom: BorderSide(color: Color(0xffE0F0F5), width: 1)),
+  //       ),
+  //       child: Row(
+  //         crossAxisAlignment: CrossAxisAlignment.start,
+  //         children: [
+  //           CircleAvatar(
+  //               radius: 14, backgroundImage: NetworkImage(c.avatar ?? "")),
+  //           const SizedBox(width: 8),
+  //           Expanded(
+  //             child: Column(
+  //               crossAxisAlignment: CrossAxisAlignment.start,
+  //               children: [
+  //                 Row(
+  //                   children: [
+  //                     Expanded(
+  //                       child: Text(
+  //                         c.username ?? "User",
+  //                         style: TextStyle(
+  //                           fontSize: 13.sp,
+  //                           fontWeight: FontWeight.w600,
+  //                           color: AppColors.primaryColordark,
+  //                         ),
+  //                       ),
+  //                     ),
+  //                     Text(_formatTimeAgo(c.createdAt),
+  //                         style: TextStyle(
+  //                             fontSize: 12.sp, color: Colors.black54)),
+  //                   ],
+  //                 ),
+  //                 const SizedBox(height: 4),
+  //                 Text(c.content ?? "",
+  //                     style: TextStyle(fontSize: 14.sp, color: Colors.black54)),
+  //                 const SizedBox(height: 6),
+  //                 Row(
+  //                   mainAxisAlignment: MainAxisAlignment.end,
+  //                   children: [
+  //                     Image.asset(
+  //                       'assets/image/Iconup.png',
+  //                       width: 18,
+  //                       height: 18,
+  //                       color: Colors.black54,
+  //                     ),
+  //                     SizedBox(width: 12.w),
+  //                     Image.asset(
+  //                       'assets/image/Icondown.png',
+  //                       width: 18,
+  //                       height: 18,
+  //                       color: Colors.black54,
+  //                     ),
+  //                     SizedBox(width: 12.w),
+  //                     Image.asset('assets/image/Vector.png',
+  //                         width: 15, height: 15),
+  //                     SizedBox(width: 12.w),
+  //                     GestureDetector(
+  //                       onTap: () {
+  //                         showReplyFieldMap[c.id ?? ''] = !visible;
+  //                       },
+  //                       child: Image.asset('assets/image/Vectorshare.png',
+  //                           width: 15, height: 15),
+  //                     ),
+  //                   ],
+  //                 ),
+  //                 if (visible) ...[
+  //                   const SizedBox(height: 10),
+  //                   TextField(
+  //                     controller: replyController,
+  //                     style: TextStyle(fontSize: 13.sp),
+  //                     decoration: InputDecoration(
+  //                       hintText: 'write a reply.....',
+  //                       hintStyle:
+  //                           TextStyle(fontSize: 13.sp, color: Colors.grey[500]),
+  //                       border: OutlineInputBorder(
+  //                           borderRadius: BorderRadius.circular(10)),
+  //                       suffixIcon: IconButton(
+  //                         icon: const Icon(Icons.send,
+  //                             color: AppColors.primaryColor),
+  //                         onPressed: () async {
+  //                           final reply = replyController.text.trim();
+  //                           if (reply.isNotEmpty) {
+  //                             final success = await createCommentreplyController
+  //                                 .createreply(
+  //                               postId: c.postId ?? '',
+  //                               content: reply,
+  //                               parentId: c.id,
+  //                             );
+  //                             if (success) {
+  //                               replyController.clear();
+  //                               showReplyFieldMap[c.id ?? ''] = false;
+  //                               controller.fetchPostComments(c.postId ?? '');
+  //                             }
+  //                           }
+  //                         },
+  //                       ),
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ],
+  //             ),
+  //           ),
+  //         ],
+  //       ),
+  //     );
+  //   });
+  // }
 
   String _formatTimeAgo(String? dateString) {
     if (dateString == null || dateString.isEmpty) return '';

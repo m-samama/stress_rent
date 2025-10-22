@@ -92,17 +92,28 @@ class CommentModel {
   int? repliesCount;
   List<CommentModel> replies = [];
 
-  CommentModel(
-      {this.id,
-      this.postId,
-      this.userId,
-      this.content,
-      this.parentId,
-      this.createdAt,
-      this.username,
-      this.avatar,
-      this.repliesCount,
-      required this.replies});
+  // NEW fields for like/dislike support
+  int? likesCount;
+  int? dislikesCount;
+  bool? userLiked;
+  bool? userDisliked;
+
+  CommentModel({
+    this.id,
+    this.postId,
+    this.userId,
+    this.content,
+    this.parentId,
+    this.createdAt,
+    this.username,
+    this.avatar,
+    this.repliesCount,
+    this.likesCount,
+    this.dislikesCount,
+    this.userLiked,
+    this.userDisliked,
+    required this.replies,
+  });
 
   CommentModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -114,6 +125,13 @@ class CommentModel {
     username = json['username'];
     avatar = json['avatar'];
     repliesCount = json['replies_count'];
+
+    // parse likes/dislikes (use null-aware defaults)
+    likesCount = (json['likes_count'] is int) ? json['likes_count'] : (json['likes_count'] != null ? int.tryParse("${json['likes_count']}") : 0);
+    dislikesCount = (json['dislikes_count'] is int) ? json['dislikes_count'] : (json['dislikes_count'] != null ? int.tryParse("${json['dislikes_count']}") : 0);
+    userLiked = json['user_liked'] ?? false;
+    userDisliked = json['user_disliked'] ?? false;
+
     if (json['replies'] != null) {
       replies = <CommentModel>[];
       json['replies'].forEach((v) {
@@ -121,7 +139,70 @@ class CommentModel {
       });
     }
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      "id": id,
+      "postId": postId,
+      "userId": userId,
+      "content": content,
+      "parentId": parentId,
+      "created_at": createdAt,
+      "username": username,
+      "avatar": avatar,
+      "replies_count": repliesCount,
+      "likes_count": likesCount,
+      "dislikes_count": dislikesCount,
+      "user_liked": userLiked,
+      "user_disliked": userDisliked,
+      "replies": replies.map((r) => r.toJson()).toList(),
+    };
+  }
 }
+
+
+// class CommentModel {
+//   String? id;
+//   String? postId;
+//   String? userId;
+//   String? content;
+//   String? parentId;
+//   String? createdAt;
+//   String? username;
+//   String? avatar;
+//   int? repliesCount;
+//   List<CommentModel> replies = [];
+
+//   CommentModel(
+//       {this.id,
+//       this.postId,
+//       this.userId,
+//       this.content,
+//       this.parentId,
+//       this.createdAt,
+//       this.username,
+//       this.avatar,
+//       this.repliesCount,
+//       required this.replies});
+
+//   CommentModel.fromJson(Map<String, dynamic> json) {
+//     id = json['id'];
+//     postId = json['postId'];
+//     userId = json['userId'];
+//     content = json['content'];
+//     parentId = json['parentId'];
+//     createdAt = json['created_at'];
+//     username = json['username'];
+//     avatar = json['avatar'];
+//     repliesCount = json['replies_count'];
+//     if (json['replies'] != null) {
+//       replies = <CommentModel>[];
+//       json['replies'].forEach((v) {
+//         replies.add(CommentModel.fromJson(v));
+//       });
+//     }
+//   }
+// }
 
 
 class CreateCommentModel {

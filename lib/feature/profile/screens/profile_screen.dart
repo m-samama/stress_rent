@@ -664,253 +664,245 @@ class _ProfileScreenState extends State<ProfileScreen> {
               //* Profile Picture with Stress Level in Bottom Corner
 
               //* Profile Picture with Stress Level in Bottom Corner
-Positioned(
-  left: 10,
-  top: responsiveHelper.responseTop(),
-  child: Stack(
-    clipBehavior: Clip.none,
-    children: [
-      //* 👤 Profile Avatar
-      GestureDetector(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => EditProfile()),
-          );
-        },
-        child: Obx(() {
-          final profile = fetchProfile.profileResponse.value;
+// Positioned(
+//   left: 10,
+//   top: responsiveHelper.responseTop(),
+//   child: Stack(
+//     clipBehavior: Clip.none,
+//     children: [
+//       //* 👤 Profile Avatar
+//       GestureDetector(
+//         onTap: () {
+//           Navigator.push(
+//             context,
+//             MaterialPageRoute(builder: (context) => EditProfile()),
+//           );
+//         },
+//         child: Obx(() {
+//           final profile = fetchProfile.profileResponse.value;
 
-          if (fetchProfile.isProfileDetailsAvailable.value) {
-            return const SizedBox(
-              height: 105,
-              width: 105,
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
+//           if (fetchProfile.isProfileDetailsAvailable.value) {
+//             return const SizedBox(
+//               height: 105,
+//               width: 105,
+//               child: Center(child: CircularProgressIndicator()),
+//             );
+//           }
 
-          if (profile == null) {
-            return const SizedBox(
-              height: 105,
-              width: 105,
-              child: Center(
-                child: Text(
-                  "Empty",
-                  style: TextStyle(color: Colors.grey, fontSize: 14),
-                ),
-              ),
-            );
-          }
+//           if (profile == null) {
+//             return const SizedBox(
+//               height: 105,
+//               width: 105,
+//               child: Center(
+//                 child: Text(
+//                   "Empty",
+//                   style: TextStyle(color: Colors.grey, fontSize: 14),
+//                 ),
+//               ),
+//             );
+//           }
 
-          final avatarUrl = profile.avatar;
-          final hasValidAvatar = avatarUrl != null && avatarUrl.isNotEmpty;
+//           final avatarUrl = profile.avatar;
+//           final hasValidAvatar = avatarUrl != null && avatarUrl.isNotEmpty;
 
-          return Container(
-            height: 105.h,
-            width: 105.w,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: Color(0xffEEf0f8),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(2.0),
-              child: ClipOval(
-                child: hasValidAvatar
-                    ? Image.network(
-                        avatarUrl,
-                        width: 108.w,
-                        height: 108.h,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          // 👇 Default Asset Image if network fails
-                          return Image.asset(
-                            'assets/images/default_profile.png',
-                            fit: BoxFit.cover,
+//           return Container(
+//             height: 105.h,
+//             width: 105.w,
+//             decoration: const BoxDecoration(
+//               shape: BoxShape.circle,
+//               color: Color(0xffEEf0f8),
+//             ),
+//             child: Padding(
+//               padding: const EdgeInsets.all(2.0),
+//               child: ClipOval(
+//                 child: hasValidAvatar
+//                     ? Image.network(
+//                         avatarUrl,
+//                         width: 108.w,
+//                         height: 108.h,
+//                         fit: BoxFit.cover,
+//                         errorBuilder: (context, error, stackTrace) {
+//                           // 👇 Default Asset Image if network fails
+//                           return Image.asset(
+//                             'assets/images/default_profile.png',
+//                             fit: BoxFit.cover,
+//                           );
+//                         },
+//                       )
+//                     : Image.asset(
+//                         // 👇 Default Asset Image if API returns no avatar
+//                         'assets/images/default_profile.png',
+//                         fit: BoxFit.cover,
+//                       ),
+//               ),
+//             ),
+//           );
+//         }),
+//       ),
+
+//       //* 💚 Stress Level (Bottom Right Corner)
+//       Positioned(
+//         bottom: 5,
+//         right: 3,
+//         child: Obx(() {
+//           final profile = fetchProfile.profileResponse.value;
+//           final stressLevel = profile?.stressLevel;
+
+//           if (stressLevel == null) {
+//             return const SizedBox(); // No stress level yet
+//           }
+
+//           final stressEmoji = stressLevel.emoji ?? "💆";
+
+//           return Container(
+//             height: 33.h,
+//             width: 33.w,
+//             decoration: BoxDecoration(
+//               shape: BoxShape.circle,
+//               color: Colors.white,
+//               boxShadow: [
+//                 BoxShadow(
+//                   color: Colors.black.withOpacity(0.2),
+//                   blurRadius: 4,
+//                   offset: const Offset(0, 2),
+//                 ),
+//               ],
+//             ),
+//             child: Center(
+//               child: Image.network(
+//                 stressEmoji,
+//                 height: 21,
+//                 width: 21,
+//               ),
+//             ),
+//           );
+//         }),
+//       ),
+//     ],
+//   ),
+// ),
+
+//
+
+              Positioned(
+                left: 10,
+                top: responsiveHelper.responseTop(),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    //* 👤 Profile Avatar
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => EditProfile()),
+                        );
+                      },
+                      child: Obx(() {
+                        final profile = fetchProfile.profileResponse.value;
+
+                        if (fetchProfile.isProfileDetailsAvailable.value) {
+                          return const SizedBox(
+                            height: 105,
+                            width: 105,
+                            child: Center(child: CircularProgressIndicator()),
                           );
-                        },
-                      )
-                    : Image.asset(
-                        // 👇 Default Asset Image if API returns no avatar
-                        'assets/images/default_profile.png',
-                        fit: BoxFit.cover,
-                      ),
-              ),
-            ),
-          );
-        }),
-      ),
+                        }
 
-      //* 💚 Stress Level (Bottom Right Corner)
-      Positioned(
-        bottom: 5,
-        right: 3,
-        child: Obx(() {
-          final profile = fetchProfile.profileResponse.value;
-          final stressLevel = profile?.stressLevel;
+                        if (profile == null) {
+                          return SizedBox(
+                            height: 105.h,
+                            width: 105.w,
+                            child: ClipOval(
+                              child: Image.asset(
+                                "assets/image/default_avatar.png",
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                          );
+                        }
 
-          if (stressLevel == null) {
-            return const SizedBox(); // No stress level yet
-          }
+                        final avatarUrl = profile.avatar;
+                        final hasValidAvatar =
+                            avatarUrl != null && avatarUrl.isNotEmpty;
 
-          final stressEmoji = stressLevel.emoji ?? "💆";
+                        return Container(
+                          height: 105.h,
+                          width: 105.w,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Color(0xffEEf0f8),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(2.0),
+                            child: ClipOval(
+                              child: hasValidAvatar
+                                  ? Image.network(
+                                      avatarUrl,
+                                      width: 108.w,
+                                      height: 108.h,
+                                      fit: BoxFit.cover,
+                                      errorBuilder:
+                                          (context, error, stackTrace) {
+                                        return Image.asset(
+                                          "assets/image/default.png",
+                                          height: 105.h,
+                                          width: 105.w,
+                                        );
+                                      },
+                                    )
+                                  : Image.asset(
+                                      "assets/image/default.png",
+                                      height: 105.h,
+                                      width: 105.w,
+                                    ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
 
-          return Container(
-            height: 33.h,
-            width: 33.w,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
+                    Positioned(
+                      bottom: 5,
+                      right: 3,
+                      child: Obx(() {
+                        final profile = fetchProfile.profileResponse.value;
+                        final stressLevel = profile?.stressLevel;
+
+                        if (stressLevel == null) {
+                          return const SizedBox(); // No stress level yet
+                        }
+
+                        final stressEmoji = stressLevel.emoji ?? "💆";
+
+                        return Container(
+                          height: 33.h,
+                          width: 33.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.2),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Image.network(
+                              stressEmoji,
+                              height: 21,
+                              width: 21,
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: Center(
-              child: Image.network(
-                stressEmoji,
-                height: 21,
-                width: 21,
               ),
-            ),
-          );
-        }),
-      ),
-    ],
-  ),
-),
-
-              // Positioned(
-              //   left: 10,
-              //   top: responsiveHelper.responseTop(),
-              //   child: Stack(
-              //     clipBehavior: Clip.none,
-              //     children: [
-              //       //* 👤 Profile Avatar
-              //       GestureDetector(
-              //         onTap: () {
-              //           Navigator.push(
-              //             context,
-              //             MaterialPageRoute(
-              //                 builder: (context) => EditProfile()),
-              //           );
-              //         },
-              //         child: Obx(() {
-              //           final profile = fetchProfile.profileResponse.value;
-
-              //           if (fetchProfile.isProfileDetailsAvailable.value) {
-              //             return const SizedBox(
-              //               height: 105,
-              //               width: 105,
-              //               child: Center(child: CircularProgressIndicator()),
-              //             );
-              //           }
-
-              //           if (profile == null) {
-              //             return const SizedBox(
-              //               height: 105,
-              //               width: 105,
-              //               child: Center(
-              //                 child: Text(
-              //                   "Empty",
-              //                   style:
-              //                       TextStyle(color: Colors.grey, fontSize: 14),
-              //                 ),
-              //               ),
-              //             );
-              //           }
-
-              //           final avatarUrl = profile.avatar;
-              //           final hasValidAvatar =
-              //               avatarUrl != null && avatarUrl.isNotEmpty;
-
-              //           return Container(
-              //             height: 105.h,
-              //             width: 105.w,
-              //             decoration: const BoxDecoration(
-              //               shape: BoxShape.circle,
-              //               color: Color(0xffEEf0f8),
-              //             ),
-              //             child: Padding(
-              //               padding: const EdgeInsets.all(2.0),
-              //               child: ClipOval(
-              //                 child: hasValidAvatar
-              //                     ? Image.network(
-              //                         avatarUrl,
-              //                         width: 108.w,
-              //                         height: 108.h,
-              //                         fit: BoxFit.cover,
-              //                         errorBuilder:
-              //                             (context, error, stackTrace) {
-              //                           return const Center(
-              //                             child: Text(
-              //                               "No Profile",
-              //                               style: TextStyle(
-              //                                   color: Colors.grey,
-              //                                   fontSize: 12),
-              //                             ),
-              //                           );
-              //                         },
-              //                       )
-              //                     : const Center(
-              //                         child: Text(
-              //                           "No Profile",
-              //                           style: TextStyle(
-              //                               color: Colors.grey, fontSize: 12),
-              //                         ),
-              //                       ),
-              //               ),
-              //             ),
-              //           );
-              //         }),
-              //       ),
-
-              //       //* 💚 Stress Level (Bottom Right Corner)
-              //       Positioned(
-              //         bottom: 5,
-              //         right: 3,
-              //         child: Obx(() {
-              //           final profile = fetchProfile.profileResponse.value;
-              //           final stressLevel = profile?.stressLevel;
-
-              //           if (stressLevel == null) {
-              //             return const SizedBox(); // No stress level yet
-              //           }
-
-              //           final stressEmoji = stressLevel.emoji ?? "💆";
-
-              //           return Container(
-              //             height: 33.h,
-              //             width: 33.w,
-              //             decoration: BoxDecoration(
-              //               shape: BoxShape.circle,
-              //               color: Colors.white,
-              //               boxShadow: [
-              //                 BoxShadow(
-              //                   color: Colors.black.withOpacity(0.2),
-              //                   blurRadius: 4,
-              //                   offset: const Offset(0, 2),
-              //                 ),
-              //               ],
-              //             ),
-              //             child: Center(
-              //               child: Image.network(
-              //                 stressEmoji,
-              //                 height: 21,
-              //                 width: 21,
-              //               ),
-              //             ),
-              //           );
-              //         }),
-              //       ),
-              //     ],
-              //   ),
-             
-              // ),
-           
-           
             ],
           ),
         ),

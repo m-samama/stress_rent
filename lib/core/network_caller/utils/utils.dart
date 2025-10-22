@@ -29,7 +29,6 @@ class Utils {
   static const String login = '/auth/login';
   static const String logout = '/auth/logout';
 
-
   static const String verifyOTP = '/auth/verify-otp/';
   static const String sendOtp = '/auth/send-otp';
 
@@ -46,7 +45,7 @@ class Utils {
   static const String getAllStressorIcon = '/stressor/dropdown';
 // profile stress
   static const String getAllStressor = '/stress-levels/';
-
+//explore fetch
   static const String fetchCategories = '/stressor';
 
   static String fetchSingleStressor(String id) => '/post?stressorId=$id';
@@ -76,4 +75,9 @@ class Utils {
   // Chat Endpoints
   static const String conversationList = '/chat/conversation-list';
   static const String chatSingleMessage = '/chat/get-single-message';
+
+  // Post Report
+  static const String postReport = '/reports/report-user';
+  // Post Block
+  static const String postBlock = '/blocks/block-user';
 }
