@@ -5,7 +5,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
 import 'package:stress_rant/core/validation/email_validation.dart';
 import 'package:stress_rant/feature/auth/controller/stressor_icon_controller.dart';
-import 'package:stress_rant/feature/auth/screens/otp_screen.dart';
 import 'package:stress_rant/feature/auth/screens/sign_in_screen.dart';
 import '../../../../core/utils/image_path.dart';
 import '../../../../core/validation/password_validation.dart';
@@ -22,14 +21,24 @@ import '../controller/sign_up_controller.dart';
 import '../widgets/dropdown_stressor_icon.dart';
 import '../widgets/dropdown_location.dart';
 
-class SignUpScreen extends StatelessWidget {
+class SignUpScreen extends StatefulWidget {
   SignUpScreen({super.key});
 
+  @override
+  State<SignUpScreen> createState() => _SignUpScreenState();
+}
+
+class _SignUpScreenState extends State<SignUpScreen> {
   final controller = Get.find<SignUpController>();
+
   final dateController = Get.find<DateController>();
+
   final profileController = Get.find<ChangeProfileController>();
+
   final List<String> genderList = ["Male", "Female"];
+
   final iconController = Get.find<StressorIconController>();
+
   final List<String> locationList = [
     "United States",
     "Canada",
@@ -250,11 +259,22 @@ class SignUpScreen extends StatelessWidget {
                           ),
 
                           DropdownStressorIcon(
-                            genderList: iconController.stressorIconList,
+                            genderList: [
+                              "assets/image/shape.png", // Classic
+                              "assets/image/profile_sticker.png", // Cat
+                              "assets/image/post_image_3.png", // Dog
+                            ],
                             selectedHint:
                                 "Select your preferred status icon style",
                             icon: Icons.mood,
                           ),
+
+                          // DropdownStressorIcon(
+                          //   genderList: iconController.stressorIconList,
+                          //   selectedHint:
+                          //       "Select your preferred status icon style",
+                          //   icon: Icons.mood,
+                          // ),
 
                           SizedBox(
                             height: 40.h,

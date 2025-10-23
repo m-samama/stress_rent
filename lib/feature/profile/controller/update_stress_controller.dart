@@ -14,7 +14,6 @@ import 'fetch_profile_controller.dart';
 import 'package:http_parser/http_parser.dart'; // ✅ Correct import
 import 'package:http/http.dart' as http;
 
-
 /// =============================================================
 ///  UPDATE STRESS CONTROLLER (Update username, bio, post, etc.)
 /// =============================================================
@@ -74,7 +73,6 @@ class UpdateStressController extends GetxController {
   }
 }
 
-
 /// =============================================================
 /// 🖼️ UPLOAD AVATAR CONTROLLER (Upload profile picture)
 
@@ -103,13 +101,13 @@ class UploadAvatarController extends GetxController {
       // 🧾 Prepare multipart request
       var request = http.MultipartRequest('POST', url);
       request.headers['Authorization'] = 'Bearer $token';
-      request.headers['Accept'] = 'application/json'; // ✅ helps with JSON parsing
+      request.headers['Accept'] =
+          'application/json'; // ✅ helps with JSON parsing
 
       request.files.add(
         await http.MultipartFile.fromPath(
           'avatar',
           imageFile.path,
-          // optional: explicitly specify content type for image
           contentType: MediaType('image', 'jpeg'),
         ),
       );
@@ -122,24 +120,34 @@ class UploadAvatarController extends GetxController {
 
       if (resBody.statusCode == 200) {
         var data = jsonDecode(resBody.body);
-        final parsed = UploadAvatarResponse.fromJson(data);
+        logger.i("📦 Parsed JSON: $data");
 
-        if (parsed.data?.avatarUrl != null) {
-          avatarUrl.value = parsed.data!.avatarUrl!;
-          logger.i("✅ Avatar uploaded: ${avatarUrl.value}");
+        // ✅ Handle both possible response structures
+        String? uploadedUrl;
 
-          // 🔄 Update FetchProfileController avatar instantly
+        if (data['data'] != null && data['data']['avatar_url'] != null) {
+          uploadedUrl = data['data']['avatar_url'];
+        } else if (data['avatar'] != null) {
+          uploadedUrl = data['avatar']; // fallback if avatar_url missing
+        }
+
+        if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
+          avatarUrl.value = uploadedUrl;
+          logger.i("✅ Avatar uploaded: $uploadedUrl");
+
+          // 🔄 Update in FetchProfileController if registered
           if (Get.isRegistered<FetchProfileController>()) {
             final fetchCtrl = Get.find<FetchProfileController>();
-            fetchCtrl.updateAvatar(avatarUrl.value);
+            fetchCtrl.updateAvatar(uploadedUrl);
 
-            // ✅ Also refresh profile from server (optional)
+            // Optional: Refresh profile
             await fetchCtrl.fetchProfileDetails();
           }
 
           Get.snackbar('Success', 'Profile picture updated successfully!');
         } else {
-          Get.snackbar('Error', 'Invalid response from server.');
+          logger.e("⚠️ Invalid response format or missing avatar URL");
+          Get.snackbar('Error', 'Invalid response format from server.');
         }
       } else {
         logger.e("❌ Upload failed: ${resBody.body}");
@@ -148,14 +156,94 @@ class UploadAvatarController extends GetxController {
     } on SocketException catch (e) {
       logger.e("📡 Network Error: $e");
       Get.snackbar('Network Error', 'Could not connect to server.');
-    } catch (e) {
-      logger.e("🔥 Exception during upload: $e");
+    } catch (e, st) {
+      logger.e("🔥 Exception during upload: $e\n$st");
       Get.snackbar('Error', e.toString());
     } finally {
       isUploading(false);
     }
   }
 }
+
+
+// class UploadAvatarController extends GetxController {
+//   var isUploading = false.obs;
+//   var avatarUrl = ''.obs;
+
+//   final SharedPreferencesHelper preferencesHelper = SharedPreferencesHelper();
+//   final Logger logger = Logger();
+
+//   Future<void> uploadAvatar(File imageFile) async {
+//     await preferencesHelper.init();
+
+//     try {
+//       isUploading(true);
+
+//       final token = preferencesHelper.getString('userToken');
+//       if (token == null || token.isEmpty) {
+//         Get.snackbar('Error', 'User not authenticated!');
+//         return;
+//       }
+
+//       final url = Uri.parse(Utils.baseUrl + Utils.updateprofilepicture);
+//       logger.i("🌍 Uploading to: $url");
+
+//       // 🧾 Prepare multipart request
+//       var request = http.MultipartRequest('POST', url);
+//       request.headers['Authorization'] = 'Bearer $token';
+//       request.headers['Accept'] = 'application/json'; // ✅ helps with JSON parsing
+
+//       request.files.add(
+//         await http.MultipartFile.fromPath(
+//           'avatar',
+//           imageFile.path,
+//           // optional: explicitly specify content type for image
+//           contentType: MediaType('image', 'jpeg'),
+//         ),
+//       );
+
+//       // 🚀 Send request
+//       var streamedResponse = await request.send();
+//       var resBody = await http.Response.fromStream(streamedResponse);
+
+//       logger.i("📥 Upload Response: ${resBody.statusCode} - ${resBody.body}");
+
+//       if (resBody.statusCode == 200) {
+//         var data = jsonDecode(resBody.body);
+//         final parsed = UploadAvatarResponse.fromJson(data);
+
+//         if (parsed.data?.avatarUrl != null) {
+//           avatarUrl.value = parsed.data!.avatarUrl!;
+//           logger.i("✅ Avatar uploaded: ${avatarUrl.value}");
+
+//           // 🔄 Update FetchProfileController avatar instantly
+//           if (Get.isRegistered<FetchProfileController>()) {
+//             final fetchCtrl = Get.find<FetchProfileController>();
+//             fetchCtrl.updateAvatar(avatarUrl.value);
+
+//             // ✅ Also refresh profile from server (optional)
+//             await fetchCtrl.fetchProfileDetails();
+//           }
+
+//           Get.snackbar('Success', 'Profile picture updated successfully!');
+//         } else {
+//           Get.snackbar('Error', 'Invalid response from server.');
+//         }
+//       } else {
+//         logger.e("❌ Upload failed: ${resBody.body}");
+//         Get.snackbar('Error', 'Upload failed (${resBody.statusCode})');
+//       }
+//     } on SocketException catch (e) {
+//       logger.e("📡 Network Error: $e");
+//       Get.snackbar('Network Error', 'Could not connect to server.');
+//     } catch (e) {
+//       logger.e("🔥 Exception during upload: $e");
+//       Get.snackbar('Error', e.toString());
+//     } finally {
+//       isUploading(false);
+//     }
+//   }
+// }
 
 
 // class UpdateStressController extends GetxController{

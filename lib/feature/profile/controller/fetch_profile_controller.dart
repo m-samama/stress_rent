@@ -7,7 +7,6 @@ import '../../../../core/helper/sheared_prefarences_helper.dart';
 import '../../../../core/network_caller/service/service.dart';
 import '../../../../core/network_caller/utils/utils.dart';
 
-
 /////////////PROFILE CNTROLLER///////////////////////////////////
 
 class FetchProfileController extends GetxController {
@@ -39,30 +38,31 @@ class FetchProfileController extends GetxController {
         logger.i("✅ Username: ${profileResponse.value?.username}");
         debugPrint("Followers: ${profileResponse.value?.stats?.followers}");
       } else {
-        Get.snackbar("Error", "Unexpected response format");
+        // Get.snackbar("Error", "Unexpected response format");
+        logger.e("Error:" "Unexpected response format");
       }
     } catch (e) {
       logger.e("Exception: $e");
-      Get.snackbar("Error", "An unexpected error occurred.");
+      // Get.snackbar("Error", "An unexpected error occurred.");
+      logger.e("Error:" "An unexpected error occurred.");
     } finally {
       isProfileDetailsAvailable.value = false;
     }
   }
 
-    /// ✅ NEW METHOD: Update avatar in memory after upload
-void updateAvatar(String newAvatarUrl) {
-  if (profileResponse.value != null) {
-    profileResponse.value = profileResponse.value!.copyWith(
-      avatar: newAvatarUrl,
-    );
-    profileResponse.refresh(); // 🔁 Trigger UI update
+  /// ✅ NEW METHOD: Update avatar in memory after upload
+  void updateAvatar(String newAvatarUrl) {
+    if (profileResponse.value != null) {
+      profileResponse.value = profileResponse.value!.copyWith(
+        avatar: newAvatarUrl,
+      );
+      profileResponse.refresh(); // 🔁 Trigger UI update
 
-    logger.i("🖼️ Avatar updated locally: $newAvatarUrl");
-  } else {
-    logger.w("⚠️ Tried to update avatar but profile is null.");
+      logger.i("🖼️ Avatar updated locally: $newAvatarUrl");
+    } else {
+      logger.w("⚠️ Tried to update avatar but profile is null.");
+    }
   }
-}
-
 
   @override
   void onInit() {
@@ -70,7 +70,6 @@ void updateAvatar(String newAvatarUrl) {
     fetchProfileDetails();
   }
 }
-
 
 /////////////USER PROFILE///////////////////////////////////
 class UserProfileController2 extends GetxController {

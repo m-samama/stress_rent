@@ -32,7 +32,8 @@ class UserController extends GetxController {
       );
       var responseData = response.responseData;
       logger.i(responseData);
-      logger.d("🐛 📥 user token is : ${preferencesHelper.getString('userToken')}");
+      logger.d(
+          "🐛 📥 user token is : ${preferencesHelper.getString('userToken')}");
       logger.d("🐛 📥 Raw Response Code: ${response.statusCode}");
       logger.d("🐛 📥 Raw Response Body: ${response.responseData}");
 
@@ -41,17 +42,20 @@ class UserController extends GetxController {
         userList.value = responseData
             .map((json) => UserInfoModel.fromJson(json as Map<String, dynamic>))
             .toList();
-      } else if (responseData is Map<String, dynamic> && responseData['userInfo'] is List<dynamic>) {
+      } else if (responseData is Map<String, dynamic> &&
+          responseData['userInfo'] is List<dynamic>) {
         // Handle list under "userInfo" key
         userList.value = (responseData['userInfo'] as List<dynamic>)
             .map((json) => UserInfoModel.fromJson(json as Map<String, dynamic>))
             .toList();
       } else {
-        Get.snackbar("Error", "Unexpected response format");
+        // Get.snackbar("Error", "Unexpected response format");
+        logger.e("Error:" "Unexpected response format");
       }
     } catch (e) {
       logger.e("Exception: $e");
-      Get.snackbar("Error", "An unexpected error occurred.");
+      // Get.snackbar("Error", "An unexpected error occurred.");
+      logger.e("Error:" "An unexpected error occurred.");
     } finally {
       isLoading.value = false;
     }

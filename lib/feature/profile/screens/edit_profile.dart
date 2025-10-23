@@ -209,11 +209,33 @@ class _EditProfileState extends State<EditProfile> {
                   ),
 
                   //* Background Image
-                  Image.asset(
-                    "assets/image/profile_background.png",
-                    height: 200.h,
-                    width: 440.w,
-                    fit: BoxFit.cover,
+                  Stack(
+                    children: [
+                      // 👇 Background Image
+                      Image.asset(
+                        "assets/image/profile_background.png",
+                        height: 200.h,
+                        width: 440.w,
+                        fit: BoxFit.cover,
+                      ),
+
+                      // 👇 Back Button (overlay on image)
+                      Positioned(
+                        top: 40.h, // thoda neeche taake notch se safe rahe
+                        left: 16.w,
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.pop(context);
+                          },
+                          child: Image.asset(
+                            'assets/image/arrownon.png',
+                            width: 18,
+                            height: 18,
+                             color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
 
                   gapH32,
@@ -297,73 +319,183 @@ class _EditProfileState extends State<EditProfile> {
               ),
 
               //* Profile Picture
-              Positioned(
-                left: 150,
-                top: responsiveHelper.responseTop(),
-                child: GetX<UploadAvatarController>(
-                  init: UploadAvatarController(),
-                  builder: (uploadCtrl) {
-                    // ignore: unused_local_variable
-                    final profile = fetchProfile.profileResponse.value;
+              //* Profile Picture
+Positioned(
+  left: 150,
+  top: responsiveHelper.responseTop(),
+  child: GetX<UploadAvatarController>(
+    init: UploadAvatarController(),
+    builder: (uploadCtrl) {
+      final profile = fetchProfile.profileResponse.value;
 
-                    return Obx(() {
-                      final profile = fetchProfile.profileResponse.value;
+      return GestureDetector(
+        onTap: () async {
+          File? file = await pickImageFromGallery();
+          if (file != null) {
+            await uploadCtrl.uploadAvatar(file);
+          }
+        },
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              height: 105.h,
+              width: 105.w,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color(0xffEEF0F8),
+              ),
+              child: ClipOval(
+                child: Builder(
+                  builder: (_) {
+                    // 🧠 Priority: uploaded image → profile image → default
+                    final avatarToShow = uploadCtrl.avatarUrl.value.isNotEmpty
+                        ? uploadCtrl.avatarUrl.value
+                        : (profile?.avatar ?? '');
 
-                      return GestureDetector(
-                        onTap: () async {
-                          File? file = await pickImageFromGallery();
-                          if (file != null) {
-                            await Get.find<UploadAvatarController>()
-                                .uploadAvatar(file);
-                          }
-                        },
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            Container(
-                              height: 105.h,
-                              width: 105.w,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Color(0xffEEf0f8),
-                              ),
-                              child: ClipOval(
-                                child: profile?.avatar != null
-                                    ? Image.network(
-                                        profile!.avatar!,
-                                        fit: BoxFit.cover,
-                                        width: 120.w,
-                                        height: 120.h,
-                                        errorBuilder: (_, __, ___) =>
-                                            Image.asset(
-                                          "assets/image/default.png",
-                                          width: 120.w,
-                                          height: 120.h,
-                                        ),
-                                      )
-                                    : Image.asset(
-                                        "assets/image/default.png",
-                                        width: 120.w,
-                                        height: 120.h,
-                                      ),
-                              ),
-                            ),
-                            Positioned(
-                              bottom: 7,
-                              right: 7,
-                              child: Image.asset(
-                                "assets/image/profileedit.png",
-                                width: 25.w,
-                                height: 25.h,
-                              ),
-                            ),
-                          ],
+                    if (avatarToShow.isNotEmpty) {
+                      return Image.network(
+                        avatarToShow,
+                        fit: BoxFit.cover,
+                        width: 105.w,
+                        height: 105.h,
+                        errorBuilder: (_, __, ___) => Image.asset(
+                          "assets/image/default.png",
+                          width: 105.w,
+                          height: 105.h,
+                          fit: BoxFit.cover,
                         ),
                       );
-                    });
+                    } else {
+                      return Image.asset(
+                        "assets/image/default.png",
+                        width: 105.w,
+                        height: 105.h,
+                        fit: BoxFit.cover,
+                      );
+                    }
                   },
                 ),
               ),
+            ),
+
+            // ✏️ Edit Icon (Bottom right corner)
+            Positioned(
+              bottom: 7,
+              right: 7,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 3,
+                      offset: const Offset(1, 2),
+                    ),
+                  ],
+                ),
+                padding: EdgeInsets.all(3.w),
+                child: Image.asset(
+                  "assets/image/profileedit.png",
+                  width: 22.w,
+                  height: 22.h,
+                ),
+              ),
+            ),
+
+            // ⏳ Optional: Loader while uploading
+            if (uploadCtrl.isUploading.value)
+              Container(
+                height: 105.h,
+                width: 105.w,
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.3),
+                  shape: BoxShape.circle,
+                ),
+                child: const Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    },
+  ),
+),
+
+              // Positioned(
+              //   left: 150,
+              //   top: responsiveHelper.responseTop(),
+              //   child: GetX<UploadAvatarController>(
+              //     init: UploadAvatarController(),
+              //     builder: (uploadCtrl) {
+              //       // ignore: unused_local_variable
+              //       final profile = fetchProfile.profileResponse.value;
+
+              //       return Obx(() {
+              //         final profile = fetchProfile.profileResponse.value;
+
+              //         return GestureDetector(
+              //           onTap: () async {
+              //             File? file = await pickImageFromGallery();
+              //             if (file != null) {
+              //               await Get.find<UploadAvatarController>()
+              //                   .uploadAvatar(file);
+              //             }
+              //           },
+              //           child: Stack(
+              //             alignment: Alignment.center,
+              //             children: [
+              //               Container(
+              //                 height: 105.h,
+              //                 width: 105.w,
+              //                 decoration: const BoxDecoration(
+              //                   shape: BoxShape.circle,
+              //                   color: Color(0xffEEf0f8),
+              //                 ),
+              //                 child: ClipOval(
+              //                   child: profile?.avatar != null
+              //                       ? Image.network(
+              //                           profile!.avatar??"",
+              //                           fit: BoxFit.cover,
+              //                           width: 120.w,
+              //                           height: 120.h,
+              //                           errorBuilder: (_, __, ___) =>
+              //                               Image.asset(
+              //                             "assets/image/default.png",
+              //                             width: 120.w,
+              //                             height: 120.h,
+              //                           ),
+              //                         )
+              //                       : Image.asset(
+              //                           "assets/image/default.png",
+              //                           width: 120.w,
+              //                           height: 120.h,
+              //                         ),
+              //                 ),
+              //               ),
+              //               Positioned(
+              //                 bottom: 7,
+              //                 right: 7,
+              //                 child: Image.asset(
+              //                   "assets/image/profileedit.png",
+              //                   width: 25.w,
+              //                   height: 25.h,
+              //                 ),
+              //               ),
+              //             ],
+              //           ),
+              //         );
+              //       });
+              //     },
+              //   ),
+              // ),
+
+
             ],
           ),
         ),

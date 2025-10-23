@@ -74,11 +74,14 @@ class StressorIconController extends GetxController {
         }
 
       } else {
-        Get.snackbar("Error", "Unexpected response format");
+        // Get.snackbar("Error", "Unexpected response format");
+           logger.e("Error:" "Unexpected response format");
       }
     } catch (e) {
       logger.e("Exception: $e");
-      Get.snackbar("Error", "An unexpected error occurred.");
+      // Get.snackbar("Error", "An unexpected error occurred.");
+         logger.e("Error:" "An unexpected error occurred.");
+      
     } finally {
       isIconAvailable.value = false;
     }

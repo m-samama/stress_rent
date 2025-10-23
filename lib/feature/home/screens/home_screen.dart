@@ -81,7 +81,7 @@ class HomeScreen extends StatelessWidget {
                   SizedBox(width: 8.w),
                   GestureDetector(
                     onTap: () {
-                      changeHomeController.updateIndex(1);
+                      // changeHomeController.updateIndex(1);
                     },
                     child: Image.asset(
                       "assets/icons/search_icon.png",
@@ -161,7 +161,12 @@ class HomeScreen extends StatelessWidget {
                       comments: post.commentsCount,
                       postedAt: DateTime.tryParse(post.createdAt ?? "") ??
                           DateTime.now(),
-                      avatarPng: "assets/image/image34.png", // fallback
+                      avatarPng: post.userStressLevel?.emoji?.isNotEmpty == true
+                          ? post.userStressLevel!
+                              .emoji! // ✅ use emoji URL instead of avatar
+                          : "assets/image/default.png",
+
+                      // avatarPng: "assets/image/image34.png", // fallback
                       userId: post.userId ?? "",
                     ),
                   );
@@ -249,24 +254,45 @@ class _FeedTileState extends State<FeedTile> {
               children: [
                 Row(
                   children: [
-                    GestureDetector(
-                      onTap: () {
-                        if (widget.item.userId.isNotEmpty) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  UserProfileScreen(userId: widget.item.userId),
+                    ClipOval(
+                      child: widget.item.avatarPng.startsWith('http')
+                          ? Image.network(
+                              widget.item.avatarPng,
+                              width: 28,
+                              height: 28,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Image.asset(
+                                "assets/image/default.png",
+                                width: 28,
+                                height: 28,
+                              ),
+                            )
+                          : Image.asset(
+                              widget.item.avatarPng,
+                              width: 28,
+                              height: 28,
+                              fit: BoxFit.cover,
                             ),
-                          );
-                        }
-                      },
-                      child: Image.asset(
-                        widget.item.avatarPng,
-                        width: 28,
-                        height: 28,
-                      ),
                     ),
+
+                    // GestureDetector(
+                    //   onTap: () {
+                    //     if (widget.item.userId.isNotEmpty) {
+                    //       Navigator.push(
+                    //         context,
+                    //         MaterialPageRoute(
+                    //           builder: (context) =>
+                    //               UserProfileScreen(userId: widget.item.userId),
+                    //         ),
+                    //       );
+                    //     }
+                    //   },
+                    //   child: Image.asset(
+                    //     widget.item.avatarPng,
+                    //     width: 28,
+                    //     height: 28,
+                    //   ),
+                    // ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: GestureDetector(
@@ -398,6 +424,76 @@ class _FeedTileState extends State<FeedTile> {
     );
   }
 }
+
+/// ---------- MOCK DATA ----------
+class FeedItem {
+  final String username;
+  final String title;
+  final String snippet;
+  final int comments;
+  final DateTime postedAt;
+  final String avatarPng;
+  final String userId;
+
+  FeedItem({
+    required this.username,
+    required this.title,
+    required this.snippet,
+    required this.comments,
+    required this.postedAt,
+    required this.avatarPng,
+    required this.userId,
+  });
+}
+
+/// Some demo posts
+final List<FeedItem> mockFeed = [
+  FeedItem(
+    username: "s644m",
+    title: "Postpartum",
+    snippet: "Is there really another side to this?",
+    comments: 22,
+    postedAt: DateTime.now().subtract(const Duration(hours: 1)),
+    avatarPng: "assets/image/image34.png",
+    userId: "user_123",
+  ),
+  FeedItem(
+    username: "hp990",
+    title: "Family",
+    snippet: "MIL overstepping is pushing my limit",
+    comments: 13,
+    postedAt: DateTime.now().subtract(const Duration(hours: 2)),
+    avatarPng: "assets/image/image23.png",
+    userId: "user_123",
+  ),
+  FeedItem(
+    username: "landyy5444",
+    title: "Work",
+    snippet: "Work has me no good today",
+    comments: 24,
+    postedAt: DateTime.now().subtract(const Duration(hours: 2)),
+    avatarPng: "assets/image/image24.png",
+    userId: "user_123",
+  ),
+  FeedItem(
+    username: "boatwithme3",
+    title: "Thoughts",
+    snippet: "I just want to say there are good days ahead",
+    comments: 31,
+    postedAt: DateTime.now().subtract(const Duration(hours: 2)),
+    avatarPng: "assets/image/image25.png",
+    userId: "user_123",
+  ),
+  FeedItem(
+    username: "clark63",
+    title: "Thoughts",
+    snippet: "I just want to say there are good days ahead",
+    comments: 31,
+    postedAt: DateTime.now().subtract(const Duration(hours: 2)),
+    avatarPng: "assets/image/image26.png",
+    userId: "user_123",
+  ),
+];
 
 /// ---------- HIGHLIGHT CARD CAROUSEL ----------
 
@@ -600,77 +696,6 @@ class _HighlightCardCarouselState extends State<HighlightCardCarousel> {
     );
   }
 }
-
-/// ---------- MOCK DATA ----------
-class FeedItem {
-  final String username;
-  final String title;
-  final String snippet;
-  final int comments;
-  final DateTime postedAt;
-  final String avatarPng;
-  final String userId;
-
-  FeedItem({
-    required this.username,
-    required this.title,
-    required this.snippet,
-    required this.comments,
-    required this.postedAt,
-    required this.avatarPng,
-    required this.userId,
-  });
-}
-
-/// Some demo posts
-final List<FeedItem> mockFeed = [
-  FeedItem(
-    username: "s644m",
-    title: "Postpartum",
-    snippet: "Is there really another side to this?",
-    comments: 22,
-    postedAt: DateTime.now().subtract(const Duration(hours: 1)),
-    avatarPng: "assets/image/image34.png",
-    userId: "user_123",
-  ),
-  FeedItem(
-    username: "hp990",
-    title: "Family",
-    snippet: "MIL overstepping is pushing my limit",
-    comments: 13,
-    postedAt: DateTime.now().subtract(const Duration(hours: 2)),
-    avatarPng: "assets/image/image23.png",
-    userId: "user_123",
-  ),
-  FeedItem(
-    username: "landyy5444",
-    title: "Work",
-    snippet: "Work has me no good today",
-    comments: 24,
-    postedAt: DateTime.now().subtract(const Duration(hours: 2)),
-    avatarPng: "assets/image/image24.png",
-    userId: "user_123",
-  ),
-  FeedItem(
-    username: "boatwithme3",
-    title: "Thoughts",
-    snippet: "I just want to say there are good days ahead",
-    comments: 31,
-    postedAt: DateTime.now().subtract(const Duration(hours: 2)),
-    avatarPng: "assets/image/image25.png",
-    userId: "user_123",
-  ),
-  FeedItem(
-    username: "clark63",
-    title: "Thoughts",
-    snippet: "I just want to say there are good days ahead",
-    comments: 31,
-    postedAt: DateTime.now().subtract(const Duration(hours: 2)),
-    avatarPng: "assets/image/image26.png",
-    userId: "user_123",
-  ),
-];
-
 
 
 // flutter build apk --release
