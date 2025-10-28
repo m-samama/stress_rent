@@ -91,12 +91,12 @@ class ChatController extends GetxController {
           try {
             final msg = Message.fromJson(msgData);
             allMessages.add(msg);
-            debugPrint("✅ New message added. Total messages: ${allMessages.length}");
+            debugPrint("New message added. Total messages: ${allMessages.length}");
           } catch (e) {
-            debugPrint("❌ Error parsing message: $e");
+            debugPrint("Error parsing message: $e");
           }
         } else {
-          debugPrint("❌ Invalid or null message field in response: $msgData");
+          debugPrint(" Invalid or null message field in response: $msgData");
         }
         break;
 

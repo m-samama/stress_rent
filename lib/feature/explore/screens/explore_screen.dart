@@ -100,125 +100,124 @@ class ExploreScreen extends StatelessWidget {
     );
   }
 
-Widget _buildExploreItem() {
-  return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 8),
-    child: Obx(() {
-      final categories = fetchCategory.postResponse.value?.stressor;
+  Widget _buildExploreItem() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Obx(() {
+        final categories = fetchCategory.postResponse.value?.stressor;
 
-      // 🔄 While fetching data
-      if (fetchCategory.isLoading.value) {
-        return Center(
-          child: SpinKitSpinningLines(
-            duration: const Duration(seconds: 2),
-            size: 60,
-            color: AppColors.primaryColor,
-          ),
-        );
-      }
-
-      // ⚠️ If no data
-      if (categories == null || categories.isEmpty) {
-        return Center(
-          child: CustomText(
-            text: "No Stressors Found",
-            fontSize: 20.sp,
-            fontWeight: FontWeight.bold,
-            color: Colors.black54,
-          ),
-        );
-      }
-
-      // ✅ Main Grid
-      return GridView.builder(
-        padding: EdgeInsets.zero,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          childAspectRatio: 1,
-        ),
-        itemCount: categories.length,
-        itemBuilder: (context, index) {
-          final stressor = categories[index];
-          return GestureDetector(
-            onTap: () async {
-              changeExploreScreen.selectedTitle.value = stressor.name ?? '';
-              changeExploreScreen.selectedStressorId.value = stressor.id ?? '';
-              await singleStressorController
-                  .fetchSingleStressorDetails(stressor.id ?? '');
-              Get.to(() => ExploreDetailScreen());
-            },
-            child: Padding(
-              padding: const EdgeInsets.all(4.0),
-              child: Blur(
-                blur: 2,
-                borderRadius: BorderRadius.circular(6.r),
-                overlay: Container(
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(6.r),
-                  ),
-                  child: Text(
-                    stressor.name ?? '',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.dmSans(
-                      color: Colors.white,
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
-                      shadows: const [
-                        Shadow(
-                            offset: Offset(2, 2),
-                            blurRadius: 3,
-                            color: Colors.black),
-                      ],
-                    ),
-                  ),
-                ),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6.r),
-                    color: Colors.grey[200],
-                  ),
-                  alignment: Alignment.center,
-                  // ✅ Shimmer ONLY while image is loading
-                  child: stressor.icon != null && stressor.icon!.isNotEmpty
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(6.r),
-                          child: Image.network(
-                            stressor.icon ?? "",
-                            height: double.infinity,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                            // 👇 shimmer while image loads
-                            loadingBuilder: (context, child, loadingProgress) {
-                              if (loadingProgress == null) return child;
-                              return Shimmer.fromColors(
-                                baseColor: AppColors.primaryColor,
-                                highlightColor: AppColors.primaryColordark,
-                                child: Container(
-                                  color: Colors.white,
-                                  height: double.infinity,
-                                  width: double.infinity,
-                                ),
-                              );
-                            },
-                            errorBuilder: (context, error, stackTrace) {
-                              return const Icon(Icons.image_not_supported,
-                                  size: 30, color: Colors.grey);
-                            },
-                          ),
-                        )
-                      : const Icon(Icons.image,
-                          size: 30, color: Colors.grey),
-                ),
-              ),
+        // 🔄 While fetching data
+        if (fetchCategory.isLoading.value) {
+          return Center(
+            child: SpinKitSpinningLines(
+              duration: const Duration(seconds: 2),
+              size: 60,
+              color: AppColors.primaryColor,
             ),
           );
-        },
-      );
-    }),
-  );
-}
+        }
 
+        //  If no data
+        if (categories == null || categories.isEmpty) {
+          return Center(
+            child: CustomText(
+              text: "No Stressors Found",
+              fontSize: 20.sp,
+              fontWeight: FontWeight.bold,
+              color: Colors.black54,
+            ),
+          );
+        }
 
+        //  Main Grid
+        return GridView.builder(
+          padding: EdgeInsets.zero,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            childAspectRatio: 1,
+          ),
+          itemCount: categories.length,
+          itemBuilder: (context, index) {
+            final stressor = categories[index];
+            return GestureDetector(
+              onTap: () async {
+                changeExploreScreen.selectedTitle.value = stressor.name ?? '';
+                changeExploreScreen.selectedStressorId.value =
+                    stressor.id ?? '';
+                await singleStressorController
+                    .fetchSingleStressorDetails(stressor.id ?? '');
+                Get.to(() => ExploreDetailScreen());
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(4.0),
+                child: Blur(
+                  blur: 2,
+                  borderRadius: BorderRadius.circular(6.r),
+                  overlay: Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(6.r),
+                    ),
+                    child: Text(
+                      stressor.name ?? '',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.dmSans(
+                        color: Colors.white,
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.bold,
+                        shadows: const [
+                          Shadow(
+                              offset: Offset(2, 2),
+                              blurRadius: 3,
+                              color: Colors.black),
+                        ],
+                      ),
+                    ),
+                  ),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6.r),
+                      color: Colors.grey[200],
+                    ),
+                    alignment: Alignment.center,
+                    // ✅ Shimmer ONLY while image is loading
+                    child: stressor.icon != null && stressor.icon!.isNotEmpty
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(6.r),
+                            child: Image.network(
+                              stressor.icon ?? "",
+                              height: double.infinity,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              // 👇 shimmer while image loads
+                              loadingBuilder:
+                                  (context, child, loadingProgress) {
+                                if (loadingProgress == null) return child;
+                                return Shimmer.fromColors(
+                                  baseColor: AppColors.primaryColor,
+                                  highlightColor: AppColors.primaryColordark,
+                                  child: Container(
+                                    color: Colors.white,
+                                    height: double.infinity,
+                                    width: double.infinity,
+                                  ),
+                                );
+                              },
+                              errorBuilder: (context, error, stackTrace) {
+                                return const Icon(Icons.image_not_supported,
+                                    size: 30, color: Colors.grey);
+                              },
+                            ),
+                          )
+                        : const Icon(Icons.image, size: 30, color: Colors.grey),
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      }),
+    );
+  }
 }

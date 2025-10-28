@@ -23,6 +23,7 @@ class UsersProfile {
   final String? username;
   final String? email;
   final String? avatar;
+  final String? cover;
   final String? bio;
   final String? latestPost;
   final String? location;
@@ -46,6 +47,7 @@ class UsersProfile {
     this.username,
     this.email,
     this.avatar,
+    this.cover,
     this.bio,
     this.latestPost,
     this.location,
@@ -62,22 +64,24 @@ class UsersProfile {
     this.stressors,
     this.joyItems,
   });
-UsersProfile copyWith({
-  String? avatar,
-  String? username,
-  String? bio,
-  String? latestPost,
-}) {
-  return UsersProfile(
-    id: id,
-    username: username ?? this.username,
-    bio: bio ?? this.bio,
-    avatar: avatar ?? this.avatar,
-    latestPost: latestPost ?? this.latestPost,
-    stats: stats,
-    stressLevel: stressLevel,
-  );
-}
+  UsersProfile copyWith({
+    String? avatar,
+    String? username,
+    String? bio,
+    String? cover,
+    String? latestPost,
+  }) {
+    return UsersProfile(
+      id: id,
+      username: username ?? this.username,
+      bio: bio ?? this.bio,
+      avatar: avatar ?? this.avatar,
+      cover: cover ?? this.cover,
+      latestPost: latestPost ?? this.latestPost,
+      stats: stats,
+      stressLevel: stressLevel,
+    );
+  }
 
   factory UsersProfile.fromJson(Map<String, dynamic> json) {
     return UsersProfile(
@@ -85,6 +89,7 @@ UsersProfile copyWith({
       username: json['username'],
       email: json['email'],
       avatar: json['avatar'],
+      cover: json['cover_image'],
       bio: json['bio'],
       latestPost: json['latest_post'],
       location: json['location'],
@@ -104,18 +109,18 @@ UsersProfile copyWith({
           (json['posts'] as List?)?.map((e) => UserPost.fromJson(e)).toList() ??
               [],
 
-      /// 🟩 stress_level parsing
+      ///  stress_level parsing
       stressLevel: json['stress_level'] != null
           ? StressLevel.fromJson(json['stress_level'])
           : null,
 
-      /// 🟩 New: stressors list parsing
+      /// New: stressors list parsing
       stressors: (json['stressors'] as List?)
               ?.map((e) => StressorItem.fromJson(e))
               .toList() ??
           [],
 
-      /// 🟩 New: joy_items list parsing
+      ///  New: joy_items list parsing
       joyItems: (json['joy_items'] as List?)
               ?.map((e) => StressorItem.fromJson(e))
               .toList() ??
@@ -167,6 +172,7 @@ class UserFollower {
   final String? id;
   final String? username;
   final String? avatar;
+
   final String? bio;
   final String? location;
   final String? followedAt;

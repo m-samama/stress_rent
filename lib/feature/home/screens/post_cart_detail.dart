@@ -8,6 +8,7 @@ import 'package:stress_rant/feature/home/controller/comments_controller.dart';
 import 'package:stress_rant/feature/home/model/comments_modal.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:stress_rant/feature/home/screens/notification.dart';
+import 'package:stress_rant/feature/home/widgets/shimmer_loader.dart';
 
 import 'package:timeago/timeago.dart' as timeago;
 
@@ -26,7 +27,7 @@ class _PostCartDetailState extends State<PostCartDetail> {
   final CreateCommentreplyController createCommentreplyController =
       Get.put(CreateCommentreplyController());
 
-  // ✅ Track reply field open state for each comment
+  //  Track reply field open state for each comment
   final RxMap<String, bool> showReplyFieldMap = <String, bool>{}.obs;
   final Map<String, TextEditingController> replyControllers = {};
 
@@ -62,13 +63,13 @@ class _PostCartDetailState extends State<PostCartDetail> {
     final comment = _controller.text.trim();
     if (comment.isEmpty) return;
 
-    // ✅ Just await it (don’t assign to a variable)
+    //  Just await it (don’t assign to a variable)
     await createCommentController.createComment(
       postId: widget.postId,
       content: comment,
     );
 
-    // ✅ Clear and refresh after success
+    //  Clear and refresh after success
     _controller.clear();
     setState(() => _showInput = false);
     controller.fetchPostComments(widget.postId);
@@ -143,7 +144,7 @@ class _PostCartDetailState extends State<PostCartDetail> {
       body: SingleChildScrollView(
         child: Obx(() {
           if (controller.isLoading.value) {
-            return const Center(child: CircularProgressIndicator());
+            return const PostShimmerLoader();
           }
 
           final resp = controller.response.value;
@@ -206,11 +207,43 @@ class _PostCartDetailState extends State<PostCartDetail> {
                           children: [
                             Row(
                               children: [
-                                CircleAvatar(
-                                  radius: 16,
-                                  backgroundImage:
-                                      NetworkImage(post.avatar ?? ""),
-                                ),
+                                (post.userStressLevel?.emoji != null &&
+                                        post.userStressLevel!.emoji!.isNotEmpty)
+                                    ? (post.userStressLevel!.emoji!
+                                            .startsWith("http")
+                                        ? Image.network(
+                                            post.userStressLevel!.emoji!,
+                                            width: 25,
+                                            height: 25,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (_, __, ___) =>
+                                                Image.asset(
+                                              "assets/image/default.png",
+                                              width: 25,
+                                              height: 25,
+                                              fit: BoxFit.cover,
+                                            ),
+                                          )
+                                        : Container(
+                                            width: 32,
+                                            height: 32,
+                                            color: Colors.white,
+                                            alignment: Alignment.center,
+                                            child: Text(
+                                              post.userStressLevel!.emoji ??
+                                                  "unknown",
+                                              style: const TextStyle(
+                                                fontSize: 22,
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                          ))
+                                    : Image.asset(
+                                        "assets/image/default.png",
+                                        width: 25,
+                                        height: 25,
+                                        fit: BoxFit.cover,
+                                      ),
                                 SizedBox(width: 8.w),
                                 Expanded(
                                   child: Text(
@@ -240,15 +273,30 @@ class _PostCartDetailState extends State<PostCartDetail> {
                                     style: TextStyle(
                                         fontSize: 12.sp, color: Colors.black)),
                                 SizedBox(width: 4.w),
+                                Image.asset(
+                                  "assets/icons/post_reply.png",
+                                  height: 20,
+                                  width: 26,
+                                ),
+                                // GestureDetector(
+                                //   onTap: _toggleInput,
+                                //   child: Image.asset(
+                                //     "assets/icons/post_reply.png",
+                                //     height: 20,
+                                //     width: 26,
+                                //   ),
+                                // ),
+                                const Spacer(),
+
                                 GestureDetector(
                                   onTap: _toggleInput,
                                   child: Image.asset(
-                                    "assets/icons/post_reply.png",
-                                    height: 20,
-                                    width: 26,
+                                    "assets/image/Vectorshare.png",
+                                    width: 15,
+                                    height: 15,
                                   ),
                                 ),
-                                const Spacer(),
+
                                 // Image.asset('assets/image/Vectorshare.png',
                                 //     width: 15, height: 15),
                                 SizedBox(width: 4.w),
@@ -278,11 +326,27 @@ class _PostCartDetailState extends State<PostCartDetail> {
                               hintText: 'write a Comment.....',
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
+                                borderSide: BorderSide(
+                                    color: AppColors.primaryColordark),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: BorderSide(
+                                    color: AppColors.primaryColordark,
+                                    width: 1.5),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: BorderSide(
+                                  color: AppColors.primaryColordark,
+                                  width: 2,
+                                ),
                               ),
                               suffixIcon: loading
                                   ? const Padding(
                                       padding: EdgeInsets.all(12.0),
                                       child: CircularProgressIndicator(
+                                          color: AppColors.primaryColordark,
                                           strokeWidth: 2),
                                     )
                                   : IconButton(
@@ -323,9 +387,10 @@ class _PostCartDetailState extends State<PostCartDetail> {
   Widget _commentRow(CommentModel c, {bool isReply = false}) {
     replyControllers.putIfAbsent(c.id ?? '', () => TextEditingController());
     final replyController = replyControllers[c.id ?? '']!;
+    // ignore: unused_local_variable
     final isVisible = showReplyFieldMap[c.id ?? ''] ?? false;
 
-    // ✅ Local reactive states for like/dislike
+    //  Local reactive states for like/dislike
     final RxBool isLiked = false.obs;
     final RxBool isDisliked = false.obs;
     final RxInt likeCount = (c.likesCount ?? 0).obs;
@@ -343,8 +408,43 @@ class _PostCartDetailState extends State<PostCartDetail> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CircleAvatar(
-                radius: 14, backgroundImage: NetworkImage(c.avatar ?? "")),
+            (c.userStressLevel?.emoji != null &&
+                    c.userStressLevel!.emoji!.isNotEmpty)
+                ? (c.userStressLevel!.emoji!.startsWith("http")
+                    ? Image.network(
+                        c.userStressLevel!.emoji!,
+                        width: 25,
+                        height: 25,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Image.asset(
+                          "assets/image/default.png",
+                          width: 25,
+                          height: 25,
+                          fit: BoxFit.cover,
+                        ),
+                      )
+                    : Container(
+                        width: 32,
+                        height: 32,
+                        color: Colors.white,
+                        alignment: Alignment.center,
+                        child: Text(
+                          c.userStressLevel!.emoji ?? "unknown",
+                          style: const TextStyle(
+                            fontSize: 22,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ))
+                : Image.asset(
+                    "assets/image/default.png",
+                    width: 25,
+                    height: 25,
+                    fit: BoxFit.cover,
+                  ),
+
+            // CircleAvatar(
+            //     radius: 14, backgroundImage: NetworkImage(c.avatar ?? "")),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -381,7 +481,7 @@ class _PostCartDetailState extends State<PostCartDetail> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      // 👍 Like
+                      //  Like
                       GestureDetector(
                         onTap: () {
                           if (isLiked.value) {
@@ -418,7 +518,7 @@ class _PostCartDetailState extends State<PostCartDetail> {
 
                       SizedBox(width: 12.w),
 
-                      // 👎 Dislike
+                      //  Dislike
                       GestureDetector(
                         onTap: () {
                           if (isDisliked.value) {
@@ -455,13 +555,13 @@ class _PostCartDetailState extends State<PostCartDetail> {
 
                       SizedBox(width: 12.w),
 
-                      // 💬 Comment icon
+                      //  Comment icon
                       Image.asset('assets/image/Vector.png',
                           width: 15, height: 15),
 
                       SizedBox(width: 12.w),
 
-                      // ↩️ Reply toggle
+                      //  Reply toggle
                       GestureDetector(
                         onTap: () {
                           showReplyFieldMap[c.id ?? ''] = !visible;
@@ -482,7 +582,22 @@ class _PostCartDetailState extends State<PostCartDetail> {
                         hintStyle:
                             TextStyle(fontSize: 13.sp, color: Colors.grey[500]),
                         border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10)),
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide:
+                              BorderSide(color: AppColors.primaryColordark),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(
+                              color: AppColors.primaryColordark, width: 1.5),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(
+                            color: AppColors.primaryColordark,
+                            width: 2,
+                          ),
+                        ),
                         suffixIcon: IconButton(
                           icon: const Icon(Icons.send,
                               color: AppColors.primaryColor),
@@ -515,124 +630,6 @@ class _PostCartDetailState extends State<PostCartDetail> {
     });
   }
 
-  // ✅ comment row with fixed reply field toggle
-  // Widget _commentRow(CommentModel c, {bool isReply = false}) {
-  //   replyControllers.putIfAbsent(c.id ?? '', () => TextEditingController());
-  //   final replyController = replyControllers[c.id ?? '']!;
-  //   final isVisible = showReplyFieldMap[c.id ?? ''] ?? false;
-
-  //   return Obx(() {
-  //     final visible = showReplyFieldMap[c.id ?? ''] ?? false;
-
-  //     return Container(
-  //       padding: EdgeInsets.fromLTRB(isReply ? 36 : 12, 10, 12, 10),
-  //       decoration: const BoxDecoration(
-  //         border:
-  //             Border(bottom: BorderSide(color: Color(0xffE0F0F5), width: 1)),
-  //       ),
-  //       child: Row(
-  //         crossAxisAlignment: CrossAxisAlignment.start,
-  //         children: [
-  //           CircleAvatar(
-  //               radius: 14, backgroundImage: NetworkImage(c.avatar ?? "")),
-  //           const SizedBox(width: 8),
-  //           Expanded(
-  //             child: Column(
-  //               crossAxisAlignment: CrossAxisAlignment.start,
-  //               children: [
-  //                 Row(
-  //                   children: [
-  //                     Expanded(
-  //                       child: Text(
-  //                         c.username ?? "User",
-  //                         style: TextStyle(
-  //                           fontSize: 13.sp,
-  //                           fontWeight: FontWeight.w600,
-  //                           color: AppColors.primaryColordark,
-  //                         ),
-  //                       ),
-  //                     ),
-  //                     Text(_formatTimeAgo(c.createdAt),
-  //                         style: TextStyle(
-  //                             fontSize: 12.sp, color: Colors.black54)),
-  //                   ],
-  //                 ),
-  //                 const SizedBox(height: 4),
-  //                 Text(c.content ?? "",
-  //                     style: TextStyle(fontSize: 14.sp, color: Colors.black54)),
-  //                 const SizedBox(height: 6),
-  //                 Row(
-  //                   mainAxisAlignment: MainAxisAlignment.end,
-  //                   children: [
-  //                     Image.asset(
-  //                       'assets/image/Iconup.png',
-  //                       width: 18,
-  //                       height: 18,
-  //                       color: Colors.black54,
-  //                     ),
-  //                     SizedBox(width: 12.w),
-  //                     Image.asset(
-  //                       'assets/image/Icondown.png',
-  //                       width: 18,
-  //                       height: 18,
-  //                       color: Colors.black54,
-  //                     ),
-  //                     SizedBox(width: 12.w),
-  //                     Image.asset('assets/image/Vector.png',
-  //                         width: 15, height: 15),
-  //                     SizedBox(width: 12.w),
-  //                     GestureDetector(
-  //                       onTap: () {
-  //                         showReplyFieldMap[c.id ?? ''] = !visible;
-  //                       },
-  //                       child: Image.asset('assets/image/Vectorshare.png',
-  //                           width: 15, height: 15),
-  //                     ),
-  //                   ],
-  //                 ),
-  //                 if (visible) ...[
-  //                   const SizedBox(height: 10),
-  //                   TextField(
-  //                     controller: replyController,
-  //                     style: TextStyle(fontSize: 13.sp),
-  //                     decoration: InputDecoration(
-  //                       hintText: 'write a reply.....',
-  //                       hintStyle:
-  //                           TextStyle(fontSize: 13.sp, color: Colors.grey[500]),
-  //                       border: OutlineInputBorder(
-  //                           borderRadius: BorderRadius.circular(10)),
-  //                       suffixIcon: IconButton(
-  //                         icon: const Icon(Icons.send,
-  //                             color: AppColors.primaryColor),
-  //                         onPressed: () async {
-  //                           final reply = replyController.text.trim();
-  //                           if (reply.isNotEmpty) {
-  //                             final success = await createCommentreplyController
-  //                                 .createreply(
-  //                               postId: c.postId ?? '',
-  //                               content: reply,
-  //                               parentId: c.id,
-  //                             );
-  //                             if (success) {
-  //                               replyController.clear();
-  //                               showReplyFieldMap[c.id ?? ''] = false;
-  //                               controller.fetchPostComments(c.postId ?? '');
-  //                             }
-  //                           }
-  //                         },
-  //                       ),
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ],
-  //             ),
-  //           ),
-  //         ],
-  //       ),
-  //     );
-  //   });
-  // }
-
   String _formatTimeAgo(String? dateString) {
     if (dateString == null || dateString.isEmpty) return '';
     try {
@@ -647,3 +644,4 @@ class _PostCartDetailState extends State<PostCartDetail> {
     }
   }
 }
+

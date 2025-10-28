@@ -7,7 +7,7 @@ import 'package:stress_rant/core/utils/app_colors.dart';
 import 'package:stress_rant/core/utils/gap.dart';
 import 'package:stress_rant/feature/home/controller/change_home_controller.dart';
 
- class Notificationpost extends StatefulWidget {
+class Notificationpost extends StatefulWidget {
   const Notificationpost({super.key});
 
   @override
@@ -94,7 +94,8 @@ class _NotificationpostState extends State<Notificationpost> {
                     height: 18,
                   ),
                 ),
-                gapW12,                Expanded(
+                gapW12,
+                Expanded(
                   child: Center(
                     child: CustomText(
                       txt: "Notification",
@@ -107,68 +108,74 @@ class _NotificationpostState extends State<Notificationpost> {
               ],
             ),
           ),
-          Expanded(
-  child: ListView.builder(
-    padding: EdgeInsets.zero, // ✅ removes default ListView padding
-    itemCount: notifications.length,
-    itemBuilder: (context, index) {
-      final item = notifications[index];
-      final bgColor =
-          _isRead[index] ? Colors.white : const Color(0xFF86C5D8);
-
-      return GestureDetector(
-        onTap: () {
-          setState(() {
-            _isRead[index] = true;
-          });
-        },
-        child: Container(
-          width: double.infinity,
-          color: bgColor,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: CustomText(
-                        align: TextAlign.left,
-                        txt: item.message,
-                        fontSize: 14,
-                        color: Colors.black,
-                      ),
-                    ),
-                    Text(
-                      item.time,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              /// Divider (touches top & bottom cleanly)
-              if (index < notifications.length - 1)
-                const Divider(
-                  color: Colors.black12,
-                  thickness: 1,
-                  height: 0, // ✅ removes the gap between items
-                ),
-            ],
+          SizedBox(
+            height: 250.h,
           ),
-        ),
-      );
-    },
-  ),
-)
+          Text(
+            "Coming Soon",
+            style: TextStyle(fontSize: 20, color: Colors.grey),
+          ),
+          // Expanded(
+          //   child: ListView.builder(
+          //     padding: EdgeInsets.zero,
+          //     itemCount: notifications.length,
+          //     itemBuilder: (context, index) {
+          //       final item = notifications[index];
+          //       final bgColor =
+          //           _isRead[index] ? Colors.white : const Color(0xFF86C5D8);
 
+          //       return GestureDetector(
+          //         onTap: () {
+          //           setState(() {
+          //             _isRead[index] = true;
+          //           });
+          //         },
+          //         child: Container(
+          //           width: double.infinity,
+          //           color: bgColor,
+          //           child: Column(
+          //             mainAxisSize: MainAxisSize.min,
+          //             children: [
+          //               Padding(
+          //                 padding: const EdgeInsets.symmetric(
+          //                     horizontal: 12, vertical: 8),
+          //                 child: Row(
+          //                   crossAxisAlignment: CrossAxisAlignment.start,
+          //                   mainAxisAlignment: MainAxisAlignment.start,
+          //                   children: [
+          //                     Expanded(
+          //                       child: CustomText(
+          //                         align: TextAlign.left,
+          //                         txt: item.message,
+          //                         fontSize: 14,
+          //                         color: Colors.black,
+          //                       ),
+          //                     ),
+          //                     Text(
+          //                       item.time,
+          //                       style: const TextStyle(
+          //                         fontSize: 12,
+          //                         color: Colors.black,
+          //                       ),
+          //                     ),
+          //                   ],
+          //                 ),
+          //               ),
+
+          //               /// Divider (touches top & bottom cleanly)
+          //               if (index < notifications.length - 1)
+          //                 const Divider(
+          //                   color: Colors.black12,
+          //                   thickness: 1,
+          //                   height: 0, // ✅ removes the gap between items
+          //                 ),
+          //             ],
+          //           ),
+          //         ),
+          //       );
+          //     },
+          //   ),
+          // )
         ],
       ),
     );

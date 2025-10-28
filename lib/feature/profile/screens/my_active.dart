@@ -120,12 +120,82 @@ class MyActivityScreen extends StatelessWidget {
                   ),
 
                   //* Background Image
-                  Image.asset(
-                    "assets/image/profile_background.png",
-                    height: 200.h,
-                    width: 440.w,
-                    fit: BoxFit.cover,
+                  //  Back Button
+
+                  Stack(
+                    children: [
+                      Obx(
+                        () {
+                          final profile = fetchProfile.profileResponse.value;
+
+                          if (fetchProfile.isProfileDetailsAvailable.value) {
+                            return Shimmer.fromColors(
+                              baseColor: const Color(0xFFD6F0FA),
+                              highlightColor: const Color(0xFFF0F9FF),
+                              child: Container(
+                                height: 200.h,
+                                width: 440.w,
+                                color: Colors.white,
+                              ),
+                            );
+                          }
+
+                          if (profile == null) {
+                            return Image.asset(
+                              "assets/image/profile_background.png",
+                              height: 200.h,
+                              width: 440.w,
+                              fit: BoxFit.cover,
+                            );
+                          }
+
+                          // Show fetched cover image or default
+                          final coverToShow = profile.cover ??
+                              "assets/image/profile_background.png";
+
+                          return coverToShow.startsWith("http")
+                              ? Image.network(
+                                  coverToShow,
+                                  height: 200.h,
+                                  width: 440.w,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Image.asset(
+                                    "assets/image/profile_background.png",
+                                    height: 200.h,
+                                    width: 440.w,
+                                    fit: BoxFit.cover,
+                                  ),
+                                )
+                              : Image.asset(
+                                  coverToShow,
+                                  height: 200.h,
+                                  width: 440.w,
+                                  fit: BoxFit.cover,
+                                );
+                        },
+                      ),
+                      Positioned(
+                        top: 40.h,
+                        left: 16.w,
+                        child: GestureDetector(
+                          onTap: () => Navigator.pop(context),
+                          child: Image.asset(
+                            'assets/image/arrownon.png',
+                            width: 18,
+                            height: 18,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
+
+                  // Image.asset(
+                  //   "assets/image/profile_background.png",
+                  //   height: 200.h,
+                  //   width: 440.w,
+                  //   fit: BoxFit.cover,
+                  // ),
 
                   SizedBox(
                     height: 12.h,
@@ -354,7 +424,11 @@ class MyActivityScreen extends StatelessWidget {
                                 postedAt:
                                     DateTime.tryParse(post.createdAt ?? "") ??
                                         DateTime.now(),
-                                avatarPng: "assets/image/image34.png",
+                                avatarPng:
+                                    post.userStressLevel?.emoji?.isNotEmpty ==
+                                            true
+                                        ? post.userStressLevel!.emoji!
+                                        : "assets/image/default.png",
                               ),
                             );
                           },
@@ -588,11 +662,43 @@ class _FeedTileState extends State<FeedTile> {
               children: [
                 Row(
                   children: [
-                    Image.asset(
-                      widget.item.avatarPng,
-                      width: 28,
-                      height: 28,
+                    GestureDetector(
+                      onTap: () {
+                        // if (widget.item.userId.isNotEmpty) {
+                        //   Navigator.push(
+                        //     context,
+                        //     MaterialPageRoute(
+                        //       builder: (context) =>
+                        //           UserProfileScreen(userId: widget.item.userId),
+                        //     ),
+                        //   );
+                        // }
+                      },
+                      child: widget.item.avatarPng.startsWith('http')
+                          ? Image.network(
+                              widget.item.avatarPng,
+                              width: 25,
+                              height: 25,
+                              fit: BoxFit.fill,
+                              errorBuilder: (_, __, ___) => Image.asset(
+                                "assets/image/default.png",
+                                width: 25,
+                                height: 25,
+                              ),
+                            )
+                          : Image.asset(
+                              widget.item.avatarPng,
+                              width: 25,
+                              height: 25,
+                              fit: BoxFit.fill,
+                            ),
                     ),
+
+                    // Image.asset(
+                    //   widget.item.avatarPng,
+                    //   width: 28,
+                    //   height: 28,
+                    // ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(

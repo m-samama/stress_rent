@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:stress_rant/core/components/custom_button.dart';
+import 'package:stress_rant/core/utils/gap.dart';
+import 'package:stress_rant/feature/bottom_nav/screens/home_nav_screen.dart';
 
 import 'package:stress_rant/feature/follower/controller/follower_controller.dart';
 import 'package:stress_rant/feature/profile/model/user_modal.dart';
@@ -53,7 +56,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
     return Scaffold(
       backgroundColor: Color(0xffF0F9FF),
-
       body: RefreshIndicator(
         color: AppColors.primaryColor,
         onRefresh: () async {
@@ -91,13 +93,110 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               children: [
                 Column(
                   children: [
-                    // Background Image
-                    Image.asset(
-                      "assets/image/profile_background.png",
-                      height: 200.h,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
+                    //* Background Image
+                    Obx(() {
+                      final profile = profileController.profileResponse.value;
+
+                      // 🟡 Shimmer while loading
+                      if (profile == null) {
+                        return Shimmer.fromColors(
+                          baseColor: const Color(0xFFD6F0FA),
+                          highlightColor: const Color(0xFFF0F9FF),
+                          child: Container(
+                            height: 200.h,
+                            width: double.infinity,
+                            color: Colors.white,
+                          ),
+                        );
+                      }
+
+                      // 🟢 Show cover image (from API or default)
+                      final coverToShow =
+                          (profile.cover != null && profile.cover!.isNotEmpty)
+                              ? profile.cover!
+                              : "assets/image/profile_background.png";
+
+                      // 🖼 Network or asset based on source
+                      return Stack(
+                        children: [
+                          coverToShow.startsWith('http')
+                              ? Image.network(
+                                  coverToShow,
+                                  height: 200.h,
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
+                                  loadingBuilder:
+                                      (context, child, loadingProgress) {
+                                    if (loadingProgress == null) return child;
+                                    return Shimmer.fromColors(
+                                      baseColor: Colors.grey.shade300,
+                                      highlightColor: Colors.grey.shade100,
+                                      child: Container(
+                                        height: 200.h,
+                                        width: double.infinity,
+                                        color: Colors.white,
+                                      ),
+                                    );
+                                  },
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Image.asset(
+                                      "assets/image/profile_background.png",
+                                      height: 200.h,
+                                      width: double.infinity,
+                                      fit: BoxFit.cover,
+                                    );
+                                  },
+                                )
+                              : Image.asset(
+                                  coverToShow,
+                                  height: 200.h,
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
+                                ),
+
+                          // 🔙 Back Button (optional)
+                          Positioned(
+                            top: 50.h,
+                            left: 16.w,
+                            child: GestureDetector(
+                              onTap: () => Get.back(),
+                              child: Image.asset(
+                                'assets/image/arrownon.png',
+                                width: 20,
+                                height: 20,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    }),
+
+                    // Stack(
+                    //   children: [
+                    //     Image.asset(
+                    //       "assets/image/profile_background.png",
+                    //       height: 200.h,
+                    //       width: 440.w,
+                    //       fit: BoxFit.cover,
+                    //     ),
+                    //     Positioned(
+                    //       top: 50.h,
+                    //       left: 16.w,
+                    //       child: GestureDetector(
+                    //         onTap: () {
+                    //           Get.back();
+                    //         },
+                    //         child: Image.asset(
+                    //           'assets/image/arrownon.png',
+                    //           width: 20,
+                    //           height: 20,
+                    //           color: Colors.black,
+                    //         ),
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
 
                     SizedBox(height: 8.h),
 
@@ -281,10 +380,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       ),
                     ),
 
-                    SizedBox(height: 16.h),
+                    gapH40,
 
                     // Bio Section
                     _buildSectionTitle("Bio", width),
+                    gapH4,
 
                     Container(
                       width: double.infinity,
@@ -316,7 +416,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
                     // Latest Posts Section
                     _buildSectionTitle("Latest Posts", width),
-
+                    gapH12,
                     _buildPostsList(profile.posts),
 
                     SizedBox(height: 30.h),
@@ -360,9 +460,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           );
         }),
       ),
+      bottomNavigationBar: CustomBottomNavBar(),
     );
   }
 
+// latest post
   Widget _buildPostsList(List<dynamic> posts) {
     if (posts.isEmpty) {
       return Container(
@@ -392,26 +494,34 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       );
     }
 
-    return ListView.builder(
-      shrinkWrap: true,
-      physics: NeverScrollableScrollPhysics(),
-      itemCount: posts.length,
-      itemBuilder: (context, index) {
-        final post = posts[index];
-        // ✅ Type casting safely
-        if (post is UserPost2) {
-          return _buildPostItem(post);
-        } else {
-          // Agar type match nahi karta toh skip karo
-          return SizedBox();
-        }
-      },
-    );
+    final firstPost = posts.first;
+
+    if (firstPost is UserPost2) {
+      return _buildPostItem(firstPost);
+    }
+
+    return const SizedBox();
+
+    // return ListView.builder(
+    //   shrinkWrap: true,
+    //   physics: NeverScrollableScrollPhysics(),
+    //   itemCount: posts.length,
+    //   itemBuilder: (context, index) {
+    //     final post = posts[index];
+    //     if (post is UserPost2) {
+    //       return _buildPostItem(post);
+    //     } else {
+    //       // Agar type match nahi karta toh skip karo
+    //       return SizedBox();
+    //     }
+    //   },
+    // );
   }
 
   Widget _buildSectionTitle(String title, double width) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      // padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 8.h),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -419,7 +529,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             text: title,
             fontSize: 18.sp,
             fontWeight: FontWeight.w600,
-            color: AppColors.primaryColor,
+            color: AppColors.primaryColordark,
           ),
         ],
       ),
@@ -429,7 +539,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   Widget _buildPostItem(UserPost2 post) {
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      // margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      margin: EdgeInsets.only(left: 16.w, right: 16.w, bottom: 10.h),
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -451,16 +562,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             children: [
               // Username
               Expanded(
-              child: Text(
-                post.stressorName,
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xff29605E),
+                child: Text(
+                  post.stressorName,
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xff29605E),
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
-                overflow: TextOverflow.ellipsis,
               ),
-            ),
               // Share Icon
               Icon(
                 Icons.share_outlined,
@@ -546,7 +657,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       ),
     );
   }
-  
 
   // ignore: unused_element
   Color _parseColor(String colorString) {

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:dash_chat_2/dash_chat_2.dart' hide MediaType;
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
@@ -11,8 +11,7 @@ import '../../../core/network_caller/service/service.dart';
 import '../../../core/network_caller/utils/utils.dart';
 import '../model/profile_edit_modal.dart';
 import 'fetch_profile_controller.dart';
-import 'package:http_parser/http_parser.dart'; // ✅ Correct import
-import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart'; // Correct import
 
 /// =============================================================
 ///  UPDATE STRESS CONTROLLER (Update username, bio, post, etc.)
@@ -40,7 +39,7 @@ class UpdateStressController extends GetxController {
       "avatar": avatar.text.trim(),
     };
 
-    logger.i("📤 Payload Sending: $body");
+    logger.i(" Payload Sending: $body");
 
     try {
       String url = Utils.baseUrl + Utils.updateprofile;
@@ -54,18 +53,18 @@ class UpdateStressController extends GetxController {
       if (response.statusCode == 200) {
         final res = UpdateProfileResponse.fromJson(response.responseData);
 
-        logger.i("✅ API Success: ${response.responseData}");
+        logger.i(" API Success: ${response.responseData}");
         Get.snackbar("Success", res.message);
 
-        // 🔄 Refresh profile data
+        //  Refresh profile data
         final fetchProfile = Get.find<FetchProfileController>();
         await fetchProfile.fetchProfileDetails();
       } else {
-        logger.w("❌ API Failed: ${response.errorMessage}");
+        logger.w(" API Failed: ${response.errorMessage}");
         Get.snackbar("Failed", response.errorMessage);
       }
     } catch (e) {
-      logger.e("🔥 Exception: $e");
+      logger.e(" Exception: $e");
       Get.snackbar("Error", "Something went wrong!");
     } finally {
       isLoading.value = false;
@@ -74,7 +73,7 @@ class UpdateStressController extends GetxController {
 }
 
 /// =============================================================
-/// 🖼️ UPLOAD AVATAR CONTROLLER (Upload profile picture)
+///  UPLOAD AVATAR CONTROLLER (Upload profile picture)
 
 class UploadAvatarController extends GetxController {
   var isUploading = false.obs;
@@ -91,18 +90,19 @@ class UploadAvatarController extends GetxController {
 
       final token = preferencesHelper.getString('userToken');
       if (token == null || token.isEmpty) {
-        Get.snackbar('Error', 'User not authenticated!');
+        if (Get.context != null && !Get.isSnackbarOpen) {
+          Get.snackbar('Error', 'User not authenticated!');
+        }
         return;
       }
 
       final url = Uri.parse(Utils.baseUrl + Utils.updateprofilepicture);
-      logger.i("🌍 Uploading to: $url");
+      logger.i("Uploading avatar to: $url");
 
-      // 🧾 Prepare multipart request
+      // Multipart request
       var request = http.MultipartRequest('POST', url);
       request.headers['Authorization'] = 'Bearer $token';
-      request.headers['Accept'] =
-          'application/json'; // ✅ helps with JSON parsing
+      request.headers['Accept'] = 'application/json';
 
       request.files.add(
         await http.MultipartFile.fromPath(
@@ -112,188 +112,184 @@ class UploadAvatarController extends GetxController {
         ),
       );
 
-      // 🚀 Send request
       var streamedResponse = await request.send();
       var resBody = await http.Response.fromStream(streamedResponse);
-
-      logger.i("📥 Upload Response: ${resBody.statusCode} - ${resBody.body}");
+      logger.i("Response: ${resBody.statusCode} - ${resBody.body}");
 
       if (resBody.statusCode == 200) {
         var data = jsonDecode(resBody.body);
-        logger.i("📦 Parsed JSON: $data");
-
-        // ✅ Handle both possible response structures
         String? uploadedUrl;
 
         if (data['data'] != null && data['data']['avatar_url'] != null) {
           uploadedUrl = data['data']['avatar_url'];
         } else if (data['avatar'] != null) {
-          uploadedUrl = data['avatar']; // fallback if avatar_url missing
+          uploadedUrl = data['avatar'];
         }
 
         if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
           avatarUrl.value = uploadedUrl;
-          logger.i("✅ Avatar uploaded: $uploadedUrl");
+          logger.i("Avatar uploaded: $uploadedUrl");
 
-          // 🔄 Update in FetchProfileController if registered
+          //  Update in FetchProfileController safely
           if (Get.isRegistered<FetchProfileController>()) {
             final fetchCtrl = Get.find<FetchProfileController>();
             fetchCtrl.updateAvatar(uploadedUrl);
 
-            // Optional: Refresh profile
-            await fetchCtrl.fetchProfileDetails();
+            Future.delayed(const Duration(milliseconds: 300), () async {
+              if (Get.isRegistered<FetchProfileController>()) {
+                await fetchCtrl.fetchProfileDetails();
+              }
+            });
           }
 
-          Get.snackbar('Success', 'Profile picture updated successfully!');
+          // Safe snackbar
+          if (Get.context != null && !Get.isSnackbarOpen) {
+            Get.snackbar(
+              'Success',
+              'Profile picture updated successfully!',
+              snackPosition: SnackPosition.BOTTOM,
+              backgroundColor: Colors.green.shade600,
+              colorText: Colors.white,
+              duration: const Duration(seconds: 2),
+            );
+          }
         } else {
-          logger.e("⚠️ Invalid response format or missing avatar URL");
-          Get.snackbar('Error', 'Invalid response format from server.');
+          if (Get.context != null && !Get.isSnackbarOpen) {
+            Get.snackbar('Error', 'Invalid response format from server.');
+          }
         }
       } else {
-        logger.e("❌ Upload failed: ${resBody.body}");
-        Get.snackbar('Error', 'Upload failed (${resBody.statusCode})');
+        if (Get.context != null && !Get.isSnackbarOpen) {
+          Get.snackbar('Error', 'Upload failed (${resBody.statusCode})');
+        }
       }
-    } on SocketException catch (e) {
-      logger.e("📡 Network Error: $e");
-      Get.snackbar('Network Error', 'Could not connect to server.');
+    } on SocketException {
+      if (Get.context != null && !Get.isSnackbarOpen) {
+        Get.snackbar('Network Error', 'Could not connect to server.');
+      }
     } catch (e, st) {
-      logger.e("🔥 Exception during upload: $e\n$st");
-      Get.snackbar('Error', e.toString());
+      logger.e("Exception: $e\n$st");
+      if (Get.context != null && !Get.isSnackbarOpen) {
+        Get.snackbar('Error', e.toString());
+      }
     } finally {
-      isUploading(false);
+      if (isUploading.value) isUploading(false);
     }
+  }
+
+  @override
+  void onClose() {
+    isUploading(false);
+    super.onClose();
   }
 }
 
+class UploadCoverController extends GetxController {
+  var isUploading = false.obs;
+  var coverUrl = ''.obs;
 
-// class UploadAvatarController extends GetxController {
-//   var isUploading = false.obs;
-//   var avatarUrl = ''.obs;
+  final SharedPreferencesHelper preferencesHelper = SharedPreferencesHelper();
+  final Logger logger = Logger();
 
-//   final SharedPreferencesHelper preferencesHelper = SharedPreferencesHelper();
-//   final Logger logger = Logger();
+  Future<void> uploadCover(File imageFile) async {
+    await preferencesHelper.init();
 
-//   Future<void> uploadAvatar(File imageFile) async {
-//     await preferencesHelper.init();
+    try {
+      isUploading(true);
 
-//     try {
-//       isUploading(true);
+      final token = preferencesHelper.getString('userToken');
+      if (token == null || token.isEmpty) {
+        if (Get.context != null && !Get.isSnackbarOpen) {
+          Get.snackbar('Error', 'User not authenticated!');
+        }
+        return;
+      }
 
-//       final token = preferencesHelper.getString('userToken');
-//       if (token == null || token.isEmpty) {
-//         Get.snackbar('Error', 'User not authenticated!');
-//         return;
-//       }
+      final url = Uri.parse(Utils.baseUrl + Utils.uploadCoverImage);
+      logger.i(" Uploading cover to: $url");
 
-//       final url = Uri.parse(Utils.baseUrl + Utils.updateprofilepicture);
-//       logger.i("🌍 Uploading to: $url");
+      var request = http.MultipartRequest('POST', url);
+      request.headers['Authorization'] = 'Bearer $token';
+      request.headers['Accept'] = 'application/json';
 
-//       // 🧾 Prepare multipart request
-//       var request = http.MultipartRequest('POST', url);
-//       request.headers['Authorization'] = 'Bearer $token';
-//       request.headers['Accept'] = 'application/json'; // ✅ helps with JSON parsing
+      request.files.add(
+        await http.MultipartFile.fromPath(
+          'cover_image',
+          imageFile.path,
+          contentType: MediaType('image', 'jpeg'),
+        ),
+      );
 
-//       request.files.add(
-//         await http.MultipartFile.fromPath(
-//           'avatar',
-//           imageFile.path,
-//           // optional: explicitly specify content type for image
-//           contentType: MediaType('image', 'jpeg'),
-//         ),
-//       );
+      var streamedResponse = await request.send();
+      var resBody = await http.Response.fromStream(streamedResponse);
+      logger.i("Response: ${resBody.statusCode} - ${resBody.body}");
 
-//       // 🚀 Send request
-//       var streamedResponse = await request.send();
-//       var resBody = await http.Response.fromStream(streamedResponse);
+      if (resBody.statusCode == 200) {
+        var data = jsonDecode(resBody.body);
+        String? uploadedUrl;
 
-//       logger.i("📥 Upload Response: ${resBody.statusCode} - ${resBody.body}");
+        if (data['data'] != null && data['data']['cover_url'] != null) {
+          uploadedUrl = data['data']['cover_url'];
+        }
 
-//       if (resBody.statusCode == 200) {
-//         var data = jsonDecode(resBody.body);
-//         final parsed = UploadAvatarResponse.fromJson(data);
+        if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
+          coverUrl.value = uploadedUrl;
+          logger.i(" Cover uploaded: $uploadedUrl");
 
-//         if (parsed.data?.avatarUrl != null) {
-//           avatarUrl.value = parsed.data!.avatarUrl!;
-//           logger.i("✅ Avatar uploaded: ${avatarUrl.value}");
+          if (Get.isRegistered<FetchProfileController>()) {
+            final fetchCtrl = Get.find<FetchProfileController>();
 
-//           // 🔄 Update FetchProfileController avatar instantly
-//           if (Get.isRegistered<FetchProfileController>()) {
-//             final fetchCtrl = Get.find<FetchProfileController>();
-//             fetchCtrl.updateAvatar(avatarUrl.value);
+            if (fetchCtrl.profileResponse.value != null) {
+              final oldProfile = fetchCtrl.profileResponse.value!;
+              fetchCtrl.profileResponse.value =
+                  oldProfile.copyWith(cover: uploadedUrl);
+              fetchCtrl.profileResponse.refresh();
+            }
 
-//             // ✅ Also refresh profile from server (optional)
-//             await fetchCtrl.fetchProfileDetails();
-//           }
+            Future.delayed(const Duration(milliseconds: 300), () async {
+              if (Get.isRegistered<FetchProfileController>()) {
+                await fetchCtrl.fetchProfileDetails();
+              }
+            });
+          }
 
-//           Get.snackbar('Success', 'Profile picture updated successfully!');
-//         } else {
-//           Get.snackbar('Error', 'Invalid response from server.');
-//         }
-//       } else {
-//         logger.e("❌ Upload failed: ${resBody.body}");
-//         Get.snackbar('Error', 'Upload failed (${resBody.statusCode})');
-//       }
-//     } on SocketException catch (e) {
-//       logger.e("📡 Network Error: $e");
-//       Get.snackbar('Network Error', 'Could not connect to server.');
-//     } catch (e) {
-//       logger.e("🔥 Exception during upload: $e");
-//       Get.snackbar('Error', e.toString());
-//     } finally {
-//       isUploading(false);
-//     }
-//   }
-// }
+          if (Get.context != null && !Get.isSnackbarOpen) {
+            Get.snackbar(
+              'Success',
+              'Cover image uploaded successfully!',
+              snackPosition: SnackPosition.BOTTOM,
+              backgroundColor: Colors.green.shade600,
+              colorText: Colors.white,
+              duration: const Duration(seconds: 2),
+            );
+          }
+        } else {
+          if (Get.context != null && !Get.isSnackbarOpen) {
+            Get.snackbar('Error', 'Invalid response from server.');
+          }
+        }
+      } else {
+        if (Get.context != null && !Get.isSnackbarOpen) {
+          Get.snackbar('Error', 'Upload failed (${resBody.statusCode})');
+        }
+      }
+    } on SocketException {
+      if (Get.context != null && !Get.isSnackbarOpen) {
+        Get.snackbar('Network Error', 'Could not connect to server.');
+      }
+    } catch (e) {
+      logger.e(" Exception: $e");
+      if (Get.context != null && !Get.isSnackbarOpen) {
+        Get.snackbar('Error', e.toString());
+      }
+    } finally {
+      if (isUploading.value) isUploading(false);
+    }
+  }
 
-
-// class UpdateStressController extends GetxController{
-//   SharedPreferencesHelper preferencesHelper = SharedPreferencesHelper();
-//   final fetchController = Get.put(FetchCategoryController());
-//   final barController = Get.put(BarController());
-
-//   var isLoading = false.obs;
-//   var isLoadingReply = false.obs;
-//   final Logger logger = Logger();
-
-//   final TextEditingController title = TextEditingController();
-//   final TextEditingController description = TextEditingController();
-
-
-//   Future<void> updateStressIconStyle() async{
-//     preferencesHelper.init();
-//     isLoading.value = true;
-//     final Logger logger = Logger();
-
-//     Map<String, dynamic> inputClubData = {
-//       "iconStyle": barController.selectedStickerPath.value,
-//     };
-
-//     try{
-//       await preferencesHelper.init();
-
-//       String url = Utils.baseUrl + Utils.updateprofile;
-
-//       final response = await NetworkCaller().patchRequest(
-//         url,
-//         body: inputClubData,
-//         token: preferencesHelper.getString('userToken'),
-//       );
-
-//       if (response.statusCode == 200) {
-//         logger.i(response.responseData);
-//       } else {
-//         Get.snackbar(
-//           "Failed",
-//           response.errorMessage,
-//         );
-//         logger.w(response.responseData);
-//       }
-
-//     }catch (e) {
-//       debugPrint("Error: $e");
-//       logger.e(e.toString());
-//     } finally {
-//       isLoading.value = false;
-//     }
-//   }
-// }
+  @override
+  void onClose() {
+    isUploading(false);
+    super.onClose();
+  }
+}

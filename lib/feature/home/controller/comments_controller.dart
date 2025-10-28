@@ -24,9 +24,9 @@ class FetchPostCommentsController extends GetxController {
         url,
         token: preferencesHelper.getString('userToken'),
       );
-      print("🔥 FULL API RESPONSE: ${res.responseData}");
+      print("FULL API RESPONSE: ${res.responseData}");
 
-      logger.i("🔥 API Raw Response: ${res.responseData}");
+      logger.i("API Raw Response: ${res.responseData}");
 
       final data = res.responseData;
 
@@ -37,7 +37,7 @@ class FetchPostCommentsController extends GetxController {
         logger.e("Invalid response: $data");
       }
     } catch (e) {
-      logger.e("❌ Exception: $e");
+      logger.e("Exception: $e");
       Get.snackbar("Error", "Failed to load post comments");
     } finally {
       isLoading.value = false;

@@ -23,6 +23,8 @@ class UsersProfile2 {
   final String? username;
   final String? email;
   final String? avatar;
+  final String? cover;
+
   final String? bio;
   final String? location;
   final String? phoneNo;
@@ -37,6 +39,7 @@ class UsersProfile2 {
     required this.username,
     required this.email,
     required this.avatar,
+    required this.cover,
     required this.bio,
     required this.location,
     required this.phoneNo,
@@ -53,6 +56,7 @@ class UsersProfile2 {
       username: json['username'] ?? '',
       email: json['email'] ?? '',
       avatar: json['avatar'] ?? '',
+      cover: json['cover_image'] ?? '',
       bio: json['bio'] ?? '',
       location: json['location'] ?? '',
       phoneNo: json['phoneNo'] ?? '',

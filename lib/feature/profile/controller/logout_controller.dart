@@ -28,7 +28,7 @@ class LogoutController extends GetxController {
       }
 
       final url = Uri.parse(Utils.baseUrl + Utils.logout);
-      logger.i("🌍 Logging out from: $url");
+      logger.i("Logging out from: $url");
 
       final response = await http.post(
         url,
@@ -38,32 +38,32 @@ class LogoutController extends GetxController {
         },
       );
 
-      logger.i("📥 Logout Response: ${response.statusCode} - ${response.body}");
+      logger.i("Logout Response: ${response.statusCode} - ${response.body}");
 
       if (response.statusCode == 200) {
         final data = LogoutResponse.fromJson(jsonDecode(response.body));
 
         if (data.status == 200) {
-          // ✅ clear saved session/token
+          // clear saved session/token
           await preferencesHelper.clear();
 
-          logger.i("✅ Logout successful: ${data.message}");
+          logger.i("Logout successful: ${data.message}");
           Get.snackbar('Success', data.message ?? 'Logout successful');
 
-          // ✅ Navigate to SignIn screen
+          // Navigate to SignIn screen
           Get.offAll(() => SignInScreen());
         } else {
           Get.snackbar('Error', data.message ?? 'Logout failed');
         }
       } else {
-        logger.e("❌ Logout failed: ${response.body}");
+        logger.e("Logout failed: ${response.body}");
         Get.snackbar('Error', 'Logout failed (${response.statusCode})');
       }
     } on SocketException catch (e) {
-      logger.e("📡 Network Error: $e");
+      logger.e(" Network Error: $e");
       Get.snackbar('Network Error', 'Could not connect to server.');
     } catch (e) {
-      logger.e("🔥 Exception during logout: $e");
+      logger.e(" Exception during logout: $e");
       Get.snackbar('Error', e.toString());
     } finally {
       isLoggingOut(false);
