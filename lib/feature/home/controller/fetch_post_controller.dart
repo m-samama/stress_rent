@@ -35,7 +35,8 @@ class FetchPostController extends GetxController {
         posts.assignAll(postsResponse.data);
         debugPrint("✅ First Post Title: ${posts.first.title}");
       } else {
-        Get.snackbar("Error", "Unexpected response format");
+        // Get.snackbar("Error", "Unexpected response format");
+         logger.e("Error:" "Unexpected response format");
       }
     } catch (e) {
       logger.e("Exception: $e");
@@ -99,11 +100,12 @@ extension ReportUser on FetchPostController {
           );
         }
       } else {
-        Get.snackbar(
-          "Error",
-          "Unexpected response format",
-          snackPosition: SnackPosition.BOTTOM,
-        );
+        // Get.snackbar(
+        //   "Error",
+        //   "Unexpected response format",
+        //   snackPosition: SnackPosition.BOTTOM,
+        // );
+         logger.e("Error:" "Unexpected response format");
       }
     } catch (e) {
       logger.e("Report Exception: $e");

@@ -1,16 +1,13 @@
 import 'dart:convert';
 
-/// ✅ Parse JSON from API
 SearchResponse searchResponseFromJson(String str) =>
     SearchResponse.fromJson(json.decode(str));
 
-/// ✅ Convert Model back to JSON String
 String searchResponseToJson(SearchResponse data) => json.encode(data.toJson());
 
-/// 🔹 Main Response Class
 class SearchResponse {
-  final int status;
-  final String message;
+  final int? status;
+  final String? message;
   final SearchData? data;
 
   SearchResponse({
@@ -32,7 +29,6 @@ class SearchResponse {
       };
 }
 
-/// 🔹 Data Object (contains results + metadata)
 class SearchData {
   final List<SearchResult> results;
   final Metadata? metadata;
@@ -89,13 +85,13 @@ class SearchResult {
 
 /// 🔹 Post Data (Nested)
 class PostData {
-  final String id;
-  final String title;
-  final String content;
-  final String type;
+  final String? id;
+  final String? title;
+  final String? content;
+  final String? type;
   final String? imageUrl;
-  final String createdAt;
-  final String createdAtFormatted;
+  final String? createdAt;
+  final String? createdAtFormatted;
   final User user;
   final Stressor stressor;
   final Engagement engagement;
@@ -142,9 +138,9 @@ class PostData {
 
 /// 🔹 User Info (inside post)
 class User {
-  final String id;
-  final String username;
-  final String avatar;
+  final String? id;
+  final String? username;
+  final String? avatar;
   final String? bio;
   final String? location;
   final int followersCount;
@@ -191,11 +187,10 @@ class User {
       };
 }
 
-/// 🔹 Stressor info (inside post)
 class Stressor {
-  final String name;
-  final String icon;
-  final String color;
+  final String? name;
+  final String? icon;
+  final String? color;
 
   Stressor({
     required this.name,
@@ -218,9 +213,9 @@ class Stressor {
 
 /// 🔹 Engagement info (likes/comments)
 class Engagement {
-  final int likesCount;
-  final int commentsCount;
-  final bool isLiked;
+  final int? likesCount;
+  final int? commentsCount;
+  final bool? isLiked;
 
   Engagement({
     required this.likesCount,
@@ -241,13 +236,12 @@ class Engagement {
       };
 }
 
-/// 🔹 User Stress Level info
 class StressLevel {
-  final int levelNumber;
-  final String emoji;
-  final String description;
-  final String color;
-  final String theme;
+  final int? levelNumber;
+  final String? emoji;
+  final String? description;
+  final String? color;
+  final String? theme;
 
   StressLevel({
     required this.levelNumber,
@@ -274,10 +268,9 @@ class StressLevel {
       };
 }
 
-/// 🔹 Metadata for search results
 class Metadata {
-  final String query;
-  final int totalResults;
+  final String? query;
+  final int? totalResults;
 
   Metadata({
     required this.query,

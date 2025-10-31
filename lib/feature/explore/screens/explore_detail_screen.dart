@@ -7,6 +7,7 @@ import 'package:stress_rant/feature/home/controller/change_home_controller.dart'
 import 'package:stress_rant/feature/home/controller/comments_controller.dart';
 import 'package:stress_rant/feature/home/screens/notification.dart';
 import 'package:stress_rant/feature/home/screens/post_cart_detail.dart';
+import 'package:stress_rant/feature/home/widgets/shimmer_loader.dart';
 import '../../../core/components/custom_text.dart';
 import '../controller/change_explore_controller.dart';
 import '../controller/fetch_single_stressor_controller.dart';
@@ -19,8 +20,14 @@ class ExploreDetailScreen extends StatefulWidget {
 }
 
 class _ExploreDetailScreenState extends State<ExploreDetailScreen> {
-  final changeExploreController = Get.put(ChangeExploreController());
-  final changeHomeController = Get.put(ChangeHomeController());
+  // final changeExploreController = Get.find<ChangeExploreController>();
+
+  // final changeHomeController = Get.put(ChangeHomeController());
+  // final changecpmmentsController = Get.put(FetchPostCommentsController());
+  // final fetchSingleStressorController =
+  //     Get.put(FetchSingleStressorController());
+  final changeExploreController = Get.find<ChangeExploreController>();
+  final changeHomeController = Get.find<ChangeHomeController>();
   final changecpmmentsController = Get.put(FetchPostCommentsController());
   final fetchSingleStressorController =
       Get.put(FetchSingleStressorController());
@@ -40,151 +47,169 @@ class _ExploreDetailScreenState extends State<ExploreDetailScreen> {
   Widget build(BuildContext context) {
     final responsiveHelper = ResponsiveHelper(context);
 
-    return Scaffold(
-      backgroundColor: const Color(0xffF0F9FF),
-      appBar: AppBar(
-        backgroundColor: AppColors.primaryColor,
-        elevation: 0,
-        titleSpacing: 16,
-        automaticallyImplyLeading: false,
-        toolbarHeight: 100.h,
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Container(
+        color: const Color(0xffF0F9FF),
+        child: Column(
           children: [
-            Image.asset(
-              "assets/image/stress_rant_home.png",
-              width: 136.w,
-              height: responsiveHelper.responsiveHeight(),
-              fit: BoxFit.cover,
-            ),
-            Padding(
-              padding: EdgeInsets.only(top: 30.h),
-              child: Row(
+            AppBar(
+              backgroundColor: AppColors.primaryColor,
+              elevation: 0,
+              titleSpacing: 16,
+              automaticallyImplyLeading: false,
+              toolbarHeight: 100.h,
+              title: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // GestureDetector(
-                  //   onTap: () {
-                  //     changeHomeController.updateIndex(1);
-                  //   },
-                  //   child: Image.asset(
-                  //     "assets/image/Nyleena Bio (1) 1.png",
-                  //     height: 50.h,
-                  //     width: 50.w,
-                  //   ),
-                  // ),
-                  // SizedBox(width: 8.w),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => Notificationpost()),
-                      );
-                    },
-                    child: Image.asset(
-                      "assets/image/bell.png",
-                      height: 35.h,
-                      width: 35.w,
-                    ),
+                  Image.asset(
+                    "assets/image/stress_rant_home.png",
+                    width: 136.w,
+                    height: responsiveHelper.responsiveHeight(),
+                    fit: BoxFit.cover,
                   ),
-                  SizedBox(width: 8.w),
-                  GestureDetector(
-                    onTap: () {
-                      changeHomeController.updateIndex(1);
-                    },
-                    child: Image.asset(
-                      "assets/icons/search_icon.png",
-                      height: 26.h,
-                      width: 26.w,
+                  Padding(
+                    padding: EdgeInsets.only(top: 30.h),
+                    child: Row(
+                      children: [
+                        // GestureDetector(
+                        //   onTap: () {
+                        //     changeHomeController.updateIndex(1);
+                        //   },
+                        //   child: Image.asset(
+                        //     "assets/image/Nyleena Bio (1) 1.png",
+                        //     height: 50.h,
+                        //     width: 50.w,
+                        //   ),
+                        // ),
+                        // SizedBox(width: 8.w),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => Notificationpost()),
+                            );
+                          },
+                          child: Image.asset(
+                            "assets/image/bell.png",
+                            height: 35.h,
+                            width: 35.w,
+                          ),
+                        ),
+                        SizedBox(width: 8.w),
+                        GestureDetector(
+                          onTap: () {
+                            changeExploreController.updateIndex(1);
+
+                            //  changeExploreController.updateIndex(1);
+
+                            // Navigator.push(
+                            //     context,
+                            //     MaterialPageRoute(
+                            //         builder: (context) => SearchScreen()));
+                          },
+                          child: Image.asset(
+                            "assets/icons/search_icon.png",
+                            height: 26.h,
+                            width: 26.w,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
+            Expanded(
+              child: Obx(() {
+                if (fetchSingleStressorController.isLoading.value) {
+                  return const Center(child: PostShimmerLoader());
+                }
+
+                final data = fetchSingleStressorController.postResponse.value;
+                if (data == null || data.data == null || data.data!.isEmpty) {
+                  return const Center(
+                      child: Text("No posts found for this stressor"));
+                }
+
+                final posts = data.data!;
+                final stressorName =
+                    changeExploreController.selectedTitle.value;
+
+                return SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      SizedBox(height: 16.h),
+
+                      /// Header Row
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            GestureDetector(
+                              onTap: () => Get.back(),
+                              child: const Icon(Icons.arrow_back_ios_outlined),
+                            ),
+                            Expanded(
+                              child: Center(
+                                child: CustomText(
+                                  text: stressorName.isNotEmpty
+                                      ? stressorName
+                                      : "Explore Detail",
+                                  fontSize: 20.sp,
+                                  fontWeight: FontWeight.bold,
+                                  color: const Color(0xff000000),
+                                ),
+                              ),
+                            ),
+                            // Row(
+                            //   children: [
+                            //     Image.asset(
+                            //       "assets/icons/tune.png",
+                            //       width: 19.58.w,
+                            //       height: 20.18.h,
+                            //     ),
+                            //     SizedBox(width: 16.h),
+                            //     Image.asset(
+                            //       "assets/icons/up_down.png",
+                            //       width: 18.16.w,
+                            //       height: 19.58.h,
+                            //     ),
+                            //   ],
+                            // ),
+                          ],
+                        ),
+                      ),
+
+                      // SizedBox(height: 16.h),
+
+                      /// Posts list
+                      ListView.builder(
+                        physics: const NeverScrollableScrollPhysics(),
+                        shrinkWrap: true,
+                        itemCount: posts.length,
+                        itemBuilder: (context, index) {
+                          final post = posts[index];
+                          return PostCard(
+                              postId: post.id ?? "",
+                              username: post.username ?? "Unknown",
+                              title: post.title ?? "",
+                              snippet: post.content ?? "",
+                              comments: post.commentsCount ?? 0,
+                              postedAt: post.createdAt ?? "",
+                              emoji: post.userStressLevel?.emoji ??
+                                  "assets/image/default.png");
+                        },
+                      ),
+
+                      SizedBox(height: 100.h),
+                    ],
+                  ),
+                );
+              }),
+            )
           ],
-        ),
-      ),
-      body: Obx(() {
-        if (fetchSingleStressorController.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        final data = fetchSingleStressorController.postResponse.value;
-        if (data == null || data.data == null || data.data!.isEmpty) {
-          return const Center(child: Text("No posts found for this stressor"));
-        }
-
-        final posts = data.data!;
-        final stressorName = changeExploreController.selectedTitle.value;
-
-        return SingleChildScrollView(
-          child: Column(
-            children: [
-              SizedBox(height: 16.h),
-
-              /// Header Row
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    GestureDetector(
-                      onTap: () => Get.back(),
-                      child: const Icon(Icons.arrow_back_ios_outlined),
-                    ),
-                    CustomText(
-                      text: stressorName.isNotEmpty
-                          ? stressorName
-                          : "Explore Detail",
-                      fontSize: 20.sp,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xff000000),
-                    ),
-                    Row(
-                      children: [
-                        Image.asset(
-                          "assets/icons/tune.png",
-                          width: 19.58.w,
-                          height: 20.18.h,
-                        ),
-                        SizedBox(width: 16.h),
-                        Image.asset(
-                          "assets/icons/up_down.png",
-                          width: 18.16.w,
-                          height: 19.58.h,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-
-              SizedBox(height: 16.h),
-
-              /// Posts list
-              ListView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                shrinkWrap: true,
-                itemCount: posts.length,
-                itemBuilder: (context, index) {
-                  final post = posts[index];
-                  return PostCard(
-                    postId: post.id ?? "",
-                    username: post.username ?? "Unknown",
-                    title: post.title ?? "",
-                    snippet: post.content ?? "",
-                    comments: post.commentsCount ?? 0,
-                    postedAt: post.createdAt ?? "",
-                    avatar: post.avatar ?? "https://via.placeholder.com/40",
-                  );
-                },
-              ),
-
-              SizedBox(height: 100.h),
-            ],
-          ),
-        );
-      }),
-    );
+        ));
   }
 }
 
@@ -195,7 +220,8 @@ class PostCard extends StatefulWidget {
   final String snippet;
   final int comments;
   final String postedAt;
-  final String avatar;
+  // final String avatar;
+  final String emoji;
 
   const PostCard({
     super.key,
@@ -205,7 +231,8 @@ class PostCard extends StatefulWidget {
     required this.snippet,
     required this.comments,
     required this.postedAt,
-    required this.avatar,
+    // required this.avatar,
+    required this.emoji,
   });
 
   @override
@@ -366,10 +393,30 @@ class _PostCardState extends State<PostCard> {
             Positioned(
               top: 6,
               left: 0,
-              child: CircleAvatar(
-                backgroundImage: NetworkImage(widget.avatar),
-                radius: 15.r,
-              ),
+              child: widget.emoji.startsWith('http')
+                  ? Image.network(
+                      widget.emoji,
+                      width: 25,
+                      height: 25,
+                      fit: BoxFit.fill,
+                      errorBuilder: (_, __, ___) => Image.asset(
+                        "assets/image/default.png",
+                        width: 25,
+                        height: 25,
+                      ),
+                    )
+                  : Image.asset(
+                      widget.emoji,
+                      width: 25,
+                      height: 25,
+                      fit: BoxFit.fill,
+                    ),
+
+              // CircleAvatar(
+              //   backgroundImage: NetworkImage(widget.emoji??""),
+              //   radius: 15.r,
+              //   backgroundColor: Colors.transparent,
+              // ),
             ),
           ],
         ),
@@ -377,4 +424,3 @@ class _PostCardState extends State<PostCard> {
     );
   }
 }
-

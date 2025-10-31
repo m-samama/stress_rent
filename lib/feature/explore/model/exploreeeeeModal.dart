@@ -39,7 +39,9 @@ class Stressor1 {
       );
 }
 
-// ✅ Updated post model for flat list response
+PostItemResponse1 postItemResponse1FromJson(String str) =>
+    PostItemResponse1.fromJson(json.decode(str));
+
 class PostItemResponse1 {
   int? status;
   String? message;
@@ -70,8 +72,14 @@ class Post1 {
   String? updatedAt;
   String? username;
   String? avatar;
+  String? iconTheme;
+  String? stressorName;
+  String? stressorIcon;
+  String? stressorColor;
   int? likesCount;
   int? commentsCount;
+  bool? isLiked;
+  UserStressLevel1? userStressLevel;
 
   Post1({
     this.id,
@@ -86,8 +94,14 @@ class Post1 {
     this.updatedAt,
     this.username,
     this.avatar,
+    this.iconTheme,
+    this.stressorName,
+    this.stressorIcon,
+    this.stressorColor,
     this.likesCount,
     this.commentsCount,
+    this.isLiked,
+    this.userStressLevel,
   });
 
   factory Post1.fromJson(Map<String, dynamic> json) => Post1(
@@ -103,7 +117,40 @@ class Post1 {
         updatedAt: json["updated_at"],
         username: json["username"],
         avatar: json["avatar"],
+        iconTheme: json["icon_theme"],
+        stressorName: json["stressor_name"],
+        stressorIcon: json["stressor_icon"],
+        stressorColor: json["stressor_color"],
         likesCount: json["likes_count"] ?? 0,
         commentsCount: json["comments_count"] ?? 0,
+        isLiked: json["is_liked"] ?? false,
+        userStressLevel: json["user_stress_level"] == null
+            ? null
+            : UserStressLevel1.fromJson(json["user_stress_level"]),
+      );
+}
+
+class UserStressLevel1 {
+  int? levelNumber;
+  String? emoji;
+  String? description;
+  String? color;
+  String? theme;
+
+  UserStressLevel1({
+    this.levelNumber,
+    this.emoji,
+    this.description,
+    this.color,
+    this.theme,
+  });
+
+  factory UserStressLevel1.fromJson(Map<String, dynamic> json) =>
+      UserStressLevel1(
+        levelNumber: json["level_number"],
+        emoji: json["emoji"],
+        description: json["description"],
+        color: json["color"],
+        theme: json["theme"],
       );
 }

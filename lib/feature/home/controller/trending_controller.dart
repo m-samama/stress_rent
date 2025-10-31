@@ -36,19 +36,20 @@ class HighlightPostsController extends GetxController {
       );
 
       var responseData = response.responseData;
-      logger.i("📥 Highlight Posts Response: $responseData");
+      logger.i("Highlight Posts Response: $responseData");
 
       // Parse the response
       if (responseData is Map<String, dynamic>) {
         final highlightResponse = HighlightPostsResponse.fromJson(responseData);
         posts.assignAll(highlightResponse.data);
-        logger.i("✅ Total Highlight Posts: ${posts.length}");
+        logger.i(" Total Highlight Posts: ${posts.length}");
       } else {
-        Get.snackbar("Error", "Unexpected response format");
-        logger.e("⚠️ Response format mismatch");
+        // Get.snackbar("Error", "Unexpected response format");
+         logger.e("Error:" "Unexpected response format");
+        logger.e("Response format mismatch");
       }
     } catch (e, st) {
-      logger.e("🔥 Exception in fetchHighlightPosts: $e\n$st");
+      logger.e("Exception in fetchHighlightPosts: $e\n$st");
       Get.snackbar("Error", "An unexpected error occurred.");
     } finally {
       isLoading.value = false;

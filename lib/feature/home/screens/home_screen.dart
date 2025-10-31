@@ -12,7 +12,6 @@ import 'package:stress_rant/feature/home/controller/trending_controller.dart';
 import 'package:stress_rant/feature/home/model/trending_modal.dart';
 import 'package:stress_rant/feature/home/screens/notification.dart';
 import 'package:stress_rant/feature/home/screens/post_cart_detail.dart';
-import 'package:stress_rant/feature/home/screens/serach.dart';
 import 'package:stress_rant/feature/home/widgets/shimmer_loader.dart';
 import 'package:stress_rant/feature/profile/screens/user_profile.dart';
 
@@ -86,10 +85,11 @@ class HomeScreen extends StatelessWidget {
                   GestureDetector(
                     onTap: () {
                       // changeHomeController.updateIndex(1);
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => SearchScreen()));
+                      changeHomeController.updateIndex(1);
+                      // Navigator.push(
+                      //     context,
+                      //     MaterialPageRoute(
+                      //         builder: (context) => SearchScreen()));
                     },
                     child: Image.asset(
                       "assets/icons/search_icon.png",
@@ -806,7 +806,6 @@ class HighlightCardCarouselShimmer extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
@@ -825,7 +824,6 @@ class HighlightCardCarouselShimmer extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-
               Center(
                 child: Column(
                   children: [
@@ -838,7 +836,6 @@ class HighlightCardCarouselShimmer extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-
               Row(
                 children: [
                   Container(width: 20, height: 12, color: Colors.white),

@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:stress_rant/feature/home/controller/change_home_controller.dart';
 
 import '../../../../core/utils/size_config.dart';
 
@@ -44,8 +45,19 @@ class BottomNavController extends GetxController {
 
   //* Call this from BottomNavBtn onPressed
   void updateIndex(int index) {
-    jumpToPage(index); // use jump instead of animate
+    // 👇 Reset nested Home controller if Home tab is tapped
+    if (index == 0) {
+      if (Get.isRegistered<ChangeHomeController>()) {
+        Get.find<ChangeHomeController>().updateIndex(0);
+      }
+    }
+
+    jumpToPage(index); // jump instantly without animation
   }
+
+  // void updateIndex(int index) {
+  //   jumpToPage(index); // use jump instead of animate
+  // }
 
   //* Update FAB state and jump to page 2
   void updateSelectedBar() {

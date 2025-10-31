@@ -36,7 +36,8 @@ class FetchCategoryController extends GetxController {
       if (responseData is Map<String, dynamic>) {
         postResponse.value = StressorResult1.fromJson(responseData);
       } else {
-        Get.snackbar("Error", "Unexpected response format");
+        // Get.snackbar("Error", "Unexpected response format");
+         logger.e("Error:" "Unexpected response format");
       }
     } catch (e) {
       logger.e("Exception: $e");

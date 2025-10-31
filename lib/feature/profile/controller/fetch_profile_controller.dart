@@ -34,8 +34,8 @@ class FetchProfileController extends GetxController {
       if (responseData is Map<String, dynamic>) {
         final parsed = UsersProfileResponse.fromJson(responseData);
 
-        profileResponse.value = parsed.data; // 👈 yaha set hoga
-        logger.i("✅ Username: ${profileResponse.value?.username}");
+        profileResponse.value = parsed.data; 
+        logger.i(" Username: ${profileResponse.value?.username}");
         debugPrint("Followers: ${profileResponse.value?.stats?.followers}");
       } else {
         // Get.snackbar("Error", "Unexpected response format");
@@ -50,17 +50,16 @@ class FetchProfileController extends GetxController {
     }
   }
 
-  /// ✅ NEW METHOD: Update avatar in memory after upload
   void updateAvatar(String newAvatarUrl) {
     if (profileResponse.value != null) {
       profileResponse.value = profileResponse.value!.copyWith(
         avatar: newAvatarUrl,
       );
-      profileResponse.refresh(); // 🔁 Trigger UI update
+      profileResponse.refresh(); 
 
-      logger.i("🖼️ Avatar updated locally: $newAvatarUrl");
+      logger.i("Avatar updated locally: $newAvatarUrl");
     } else {
-      logger.w("⚠️ Tried to update avatar but profile is null.");
+      logger.w("Tried to update avatar but profile is null.");
     }
   }
 
@@ -104,10 +103,11 @@ class UserProfileController2 extends GetxController {
         final parsed = UsersProfileResponse2.fromJson(responseData);
         profileResponse.value = parsed.data;
 
-        logger.i("✅ User Profile Loaded: ${profileResponse.value?.username}");
+        logger.i("User Profile Loaded: ${profileResponse.value?.username}");
         debugPrint("Followers: ${profileResponse.value?.stats?.followers}");
       } else {
-        Get.snackbar("Error", "Unexpected response format");
+        // Get.snackbar("Error", "Unexpected response format");
+         logger.e("Error:" "Unexpected response format");
       }
     } catch (e) {
       logger.e("Exception: $e");

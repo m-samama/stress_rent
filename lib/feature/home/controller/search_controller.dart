@@ -68,7 +68,8 @@ class SearchController extends GetxController {
           Get.snackbar("No Results", "No data found for your search.");
         }
       } else {
-        Get.snackbar("Error", "Unexpected response format from server.");
+        // Get.snackbar("Error", "Unexpected response format from server.");
+         logger.e("Error:" "Unexpected response format from server.");
       }
     } catch (e, stack) {
       logger.e("❌ Exception: $e", error: e, stackTrace: stack);
