@@ -98,14 +98,14 @@ class _ExploreDetailScreenState extends State<ExploreDetailScreen> {
                         SizedBox(width: 8.w),
                         GestureDetector(
                           onTap: () {
-                            changeExploreController.updateIndex(1);
+                            Navigator.pop(context);
 
-                            //  changeExploreController.updateIndex(1);
-
-                            // Navigator.push(
-                            //     context,
-                            //     MaterialPageRoute(
-                            //         builder: (context) => SearchScreen()));
+                            Future.delayed(const Duration(milliseconds: 100),
+                                () {
+                              final changeExploreController =
+                                  Get.find<ChangeExploreController>();
+                              changeExploreController.updateIndex(1);
+                            });
                           },
                           child: Image.asset(
                             "assets/icons/search_icon.png",

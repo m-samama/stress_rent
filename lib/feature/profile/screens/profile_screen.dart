@@ -6,6 +6,9 @@ import 'package:shimmer/shimmer.dart';
 import 'package:stress_rant/core/helper/responsive_helper.dart';
 import 'package:stress_rant/core/utils/gap.dart';
 import 'package:stress_rant/feature/follower/controller/follower_controller.dart';
+import 'package:stress_rant/feature/home/controller/fetch_post_controller.dart';
+import 'package:stress_rant/feature/home/screens/post_cart_detail.dart';
+import 'package:stress_rant/feature/home/widgets/shimmer_loader.dart';
 import 'package:stress_rant/feature/profile/controller/update_stress_controller.dart';
 import 'package:stress_rant/feature/profile/screens/edit_profile.dart';
 import 'package:stress_rant/feature/profile/screens/my_active.dart';
@@ -36,6 +39,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final profileController = Get.find<ProfileController>();
   final iconController = Get.find<IconStyleDropdownController>();
   final barController = Get.put(BarController());
+  final fetchPosts = Get.put(FetchPostController());
 //////////////////////////CONTROLLER//////////////////////////////////////////
   final fetchProfile = Get.put(FetchProfileController());
 
@@ -189,7 +193,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       );
                     }
 
-                    // 🔴 Fallback if no profile
+                    //  Fallback if no profile
                     if (profile == null) {
                       return Image.asset(
                         "assets/image/profile_background.png",
@@ -199,7 +203,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       );
                     }
 
-                    // ✅ Show fetched cover image or default
+                    //  Show fetched cover image or default
                     final coverToShow =
                         profile.cover ?? "assets/image/profile_background.png";
 
@@ -283,12 +287,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             );
                           }
 
-                          // 🩶 When no data found
+                          //  When no data found
                           if (profile == null) {
                             return const Text("No profile found");
                           }
 
-                          // 🩵 When data available
+                          //  When data available
                           return Row(
                             children: [
                               GestureDetector(
@@ -314,44 +318,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ],
                           );
                         }),
-
-                        // Obx(() {
-                        //   final profile = fetchProfile.profileResponse.value;
-
-                        //   if (fetchProfile.isProfileDetailsAvailable.value) {
-                        //     return CircularProgressIndicator();
-                        //   }
-
-                        //   if (profile == null) {
-                        //     return Text("No profile found");
-                        //   }
-
-                        //   return Row(
-                        //     children: [
-                        //       GestureDetector(
-                        //         onTap: () {
-                        //           controller.updateIndex(1);
-                        //           profileController.updateTabIndex(0);
-                        //         },
-                        //         child: statItem(
-                        //             "${profile.stats?.followers ?? 0}",
-                        //             "Followers"),
-                        //       ),
-
-                        //       GestureDetector(
-                        //         onTap: () {
-                        //           controller.updateIndex(1);
-                        //           profileController.updateTabIndex(1);
-                        //         },
-                        //         child: statItem(
-                        //             "${profile.stats?.following ?? 0}",
-                        //             "Following"),
-                        //       ),
-
-                        //       // Text("Followers: ${profile.stats?.followers ?? 0}"),
-                        //     ],
-                        //   );
-                        // }),
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8.0),
                           child: CustomOutlineButton(
@@ -421,24 +387,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   ),
                                 );
                               })
-
-                              // SizedBox(height: 8.h),
-                              // Padding(
-                              //   padding: const EdgeInsets.only(left: 16.0),
-                              //   child: CustomButton(
-                              //     onTap: () {
-                              //       debugPrint(
-                              //           "${barController.selectedIndex.value}");
-                              //       //fetchProfile.fetchProfileDetails();
-                              //     },
-                              //     text: "Follow",
-                              //     width: 90.w,
-                              //     height: 30.h,
-                              //     textFontSize: 15.sp,
-                              //     textFontWeight: FontWeight.w400,
-                              //     borderRadius: 6.r,
-                              //   ),
-                              // ),
                             ],
                           ),
                         ),
@@ -582,97 +530,143 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     height: 8.h,
                   ),
 
-                  CustomTitleText(
-                    title: "Latest Post",
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primaryColor,
-                    padding: EdgeInsets.only(
-                        bottom: 8.0, top: 8.0, left: width / 2.5),
+                  Column(
+                    children: [
+                      CustomTitleText(
+                        title: "Latest Post",
+                        fontSize: 20.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primaryColor,
+                        padding: EdgeInsets.only(
+                          bottom: 8.0,
+                          top: 8.0,
+                          left: width / 2.5,
+                        ),
+                      ),
+                      Obx(() {
+                        if (fetchPosts.isLoading.value) {
+                          return const PostShimmerLoader();
+                        }
+
+                        // ✅ Profile se directly latestPost lo
+                        final latestPost =
+                            fetchProfile.profileResponse.value?.latestPost;
+
+                        if (latestPost == null) {
+                          return const Center(
+                              child: Text("No latest post found"));
+                        }
+
+                        return FeedTile(
+                          postId: latestPost.id ?? "",
+                          userId: fetchProfile.profileResponse.value?.id ?? "",
+                          item: FeedItem(
+                            userId:
+                                fetchProfile.profileResponse.value?.id ?? "",
+                            username:
+                                fetchProfile.profileResponse.value?.username ??
+                                    "Unknown",
+                            title: latestPost.stressorName?.isNotEmpty == true
+                                ? latestPost.stressorName!
+                                : (latestPost.title ?? ""),
+                            snippet: latestPost.content ?? "",
+                            comments: latestPost.commentsCount ?? 0,
+                            postedAt:
+                                DateTime.tryParse(latestPost.createdAt ?? "") ??
+                                    DateTime.now(),
+                            avatarPng:
+                                latestPost.userStressLevel?.emoji?.isNotEmpty ==
+                                        true
+                                    ? latestPost.userStressLevel!.emoji!
+                                    : "assets/image/default.png",
+                          ),
+                        );
+                      }),
+                    ],
                   ),
 
-                  Obx(() {
-                    final profile = fetchProfile.profileResponse.value;
+                  // Obx(() {
+                  //   final profile = fetchProfile.profileResponse.value;
 
-                    // 🟡 Show shimmer while loading
-                    if (fetchProfile.isProfileDetailsAvailable.value) {
-                      return Shimmer.fromColors(
-                        baseColor: const Color(0xFFD6F0FA),
-                        highlightColor: const Color(0xFFF0F9FF),
-                        child: Container(
-                          width: double.infinity,
-                          margin: EdgeInsets.symmetric(horizontal: 8),
-                          padding: EdgeInsets.symmetric(
-                              vertical: 10.h, horizontal: 12.w),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(6.r),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.08),
-                                blurRadius: 3,
-                                spreadRadius: 1,
-                                offset: const Offset(1, 2),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                height: 14.h,
-                                width: double.infinity,
-                                color: Colors.white,
-                              ),
-                              SizedBox(height: 8.h),
-                              Container(
-                                height: 14.h,
-                                width: MediaQuery.of(context).size.width * 0.9,
-                                color: Colors.white,
-                              ),
-                              SizedBox(height: 8.h),
-                              Container(
-                                height: 14.h,
-                                width: MediaQuery.of(context).size.width * 0.7,
-                                color: Colors.white,
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
+                  //   // 🟡 Show shimmer while loading
+                  //   if (fetchProfile.isProfileDetailsAvailable.value) {
+                  //     return Shimmer.fromColors(
+                  //       baseColor: const Color(0xFFD6F0FA),
+                  //       highlightColor: const Color(0xFFF0F9FF),
+                  //       child: Container(
+                  //         width: double.infinity,
+                  //         margin: EdgeInsets.symmetric(horizontal: 8),
+                  //         padding: EdgeInsets.symmetric(
+                  //             vertical: 10.h, horizontal: 12.w),
+                  //         decoration: BoxDecoration(
+                  //           color: Colors.white,
+                  //           borderRadius: BorderRadius.circular(6.r),
+                  //           boxShadow: [
+                  //             BoxShadow(
+                  //               color: Colors.black.withOpacity(0.08),
+                  //               blurRadius: 3,
+                  //               spreadRadius: 1,
+                  //               offset: const Offset(1, 2),
+                  //             ),
+                  //           ],
+                  //         ),
+                  //         child: Column(
+                  //           crossAxisAlignment: CrossAxisAlignment.start,
+                  //           children: [
+                  //             Container(
+                  //               height: 14.h,
+                  //               width: double.infinity,
+                  //               color: Colors.white,
+                  //             ),
+                  //             SizedBox(height: 8.h),
+                  //             Container(
+                  //               height: 14.h,
+                  //               width: MediaQuery.of(context).size.width * 0.9,
+                  //               color: Colors.white,
+                  //             ),
+                  //             SizedBox(height: 8.h),
+                  //             Container(
+                  //               height: 14.h,
+                  //               width: MediaQuery.of(context).size.width * 0.7,
+                  //               color: Colors.white,
+                  //             ),
+                  //           ],
+                  //         ),
+                  //       ),
+                  //     );
+                  //   }
 
-                    // 🔴 No profile fallback
-                    if (profile == null) {
-                      return Text("Empty");
-                    }
+                  //   // 🔴 No profile fallback
+                  //   if (profile == null) {
+                  //     return Text("Empty");
+                  //   }
 
-                    // ✅ Actual "Latest Post" display
-                    return Container(
-                      width: double.infinity,
-                      margin: EdgeInsets.symmetric(horizontal: 8),
-                      padding: EdgeInsets.symmetric(
-                          vertical: 10.h, horizontal: 12.w),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(6.r),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 1,
-                            spreadRadius: 1,
-                            offset: const Offset(2, 2),
-                          ),
-                        ],
-                      ),
-                      child: CustomTitleText(
-                        title: "${profile.latestPost ?? "Your Latest Post"}",
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xff000000).withOpacity(0.6),
-                      ),
-                    );
-                  }),
+                  //   // ✅ Actual "Latest Post" display
+                  //   return Container(
+                  //     width: double.infinity,
+                  //     margin: EdgeInsets.symmetric(horizontal: 8),
+                  //     padding: EdgeInsets.symmetric(
+                  //         vertical: 10.h, horizontal: 12.w),
+                  //     decoration: BoxDecoration(
+                  //       color: Colors.white,
+                  //       borderRadius: BorderRadius.circular(6.r),
+                  //       boxShadow: [
+                  //         BoxShadow(
+                  //           color: Colors.black.withOpacity(0.1),
+                  //           blurRadius: 1,
+                  //           spreadRadius: 1,
+                  //           offset: const Offset(2, 2),
+                  //         ),
+                  //       ],
+                  //     ),
+                  //     child: CustomTitleText(
+                  //       title: "${profile.latestPost ?? "Your Latest Post"}",
+                  //       fontSize: 15.sp,
+                  //       fontWeight: FontWeight.w600,
+                  //       color: const Color(0xff000000).withOpacity(0.6),
+                  //     ),
+                  //   );
+                  // }),
 
                   // Container(
                   //   width: double.infinity,
@@ -704,7 +698,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   //* Interest & Goals
                   // interestAndGoals(userProfileData),
-                  /// 🟩 Interest & Goals Section
+                  /// Interest & Goals Section
                   Obx(() {
                     final user = fetchProfile.profileResponse.value;
 
@@ -880,7 +874,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    //* 👤 Profile Avatar
+                    //*  Profile Avatar
                     GestureDetector(
                       onTap: () {
                         Navigator.push(
@@ -892,7 +886,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Obx(() {
                         final profile = fetchProfile.profileResponse.value;
 
-                        // 🟡 Shimmer while loading profile
+                        //  Shimmer while loading profile
                         if (fetchProfile.isProfileDetailsAvailable.value) {
                           return Shimmer.fromColors(
                             baseColor: const Color(0xFFD6F0FA),
@@ -908,7 +902,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           );
                         }
 
-                        // 🔴 No profile found → default avatar
+                        //  No profile found → default avatar
                         if (profile == null) {
                           return SizedBox(
                             height: 105.h,
@@ -922,7 +916,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           );
                         }
 
-                        // ✅ Avatar loaded
+                        //  Avatar loaded
                         final avatarUrl = profile.avatar;
                         final hasValidAvatar =
                             avatarUrl != null && avatarUrl.isNotEmpty;
@@ -963,7 +957,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       }),
                     ),
 
-                    //* 😌 Stress Level Emoji
+                    //*  Stress Level Emoji
                     Positioned(
                       bottom: 5,
                       right: 3,
@@ -1207,4 +1201,185 @@ class ProfileShimmer extends StatelessWidget {
       ),
     );
   }
+}
+
+/// ---------- FEED TILE ----------
+class FeedTile extends StatefulWidget {
+  final FeedItem item;
+  final String postId;
+  final String userId;
+
+  const FeedTile(
+      {super.key,
+      required this.postId,
+      required this.userId,
+      required this.item});
+
+  @override
+  State<FeedTile> createState() => _FeedTileState();
+}
+
+class _FeedTileState extends State<FeedTile> {
+  String timeAgo(DateTime dt) {
+    final diff = DateTime.now().difference(dt);
+    if (diff.inDays > 0) return "${diff.inDays}d";
+    if (diff.inHours > 0) return "${diff.inHours}h";
+    if (diff.inMinutes > 0) return "${diff.inMinutes}m";
+    return "";
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => PostCartDetail(postId: widget.postId),
+            ),
+          );
+        },
+        child: Card(
+          color: Colors.white,
+          margin: const EdgeInsets.symmetric(vertical: 6),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+            side: const BorderSide(color: Color(0xffE0F0F5)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        // if (widget.item.userId.isNotEmpty) {
+                        //   Navigator.push(
+                        //     context,
+                        //     MaterialPageRoute(
+                        //       builder: (context) =>
+                        //           UserProfileScreen(userId: widget.item.userId),
+                        //     ),
+                        //   );
+                        // }
+                      },
+                      child: widget.item.avatarPng.startsWith('http')
+                          ? Image.network(
+                              widget.item.avatarPng,
+                              width: 25,
+                              height: 25,
+                              fit: BoxFit.fill,
+                              errorBuilder: (_, __, ___) => Image.asset(
+                                "assets/image/default.png",
+                                width: 25,
+                                height: 25,
+                              ),
+                            )
+                          : Image.asset(
+                              widget.item.avatarPng,
+                              width: 25,
+                              height: 25,
+                              fit: BoxFit.fill,
+                            ),
+                    ),
+
+                    // Image.asset(
+                    //   widget.item.avatarPng,
+                    //   width: 28,
+                    //   height: 28,
+                    // ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        widget.item.username,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primaryColordark,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      widget.item.title,
+                      style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black),
+                    ),
+                    const Spacer(),
+                    Image.asset(
+                      'assets/image/Vector.png',
+                      width: 18,
+                      height: 18,
+                    ),
+                  ],
+                ),
+                //
+                Padding(
+                  padding: const EdgeInsets.only(left: 36, right: 8, top: 2),
+                  child: Text(
+                    widget.item.snippet,
+                    style: const TextStyle(fontSize: 13, color: Colors.black87),
+                  ),
+                ),
+                //
+                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsets.only(left: 12, right: 8),
+                  child: Row(
+                    children: [
+                      Text("${widget.item.comments}",
+                          style: const TextStyle(
+                              fontSize: 12, color: Colors.black)),
+                      gapW4,
+                      Image.asset(
+                        'assets/image/Vector2.png',
+                        width: 18,
+                        height: 18,
+                      ),
+                      const Spacer(),
+                      Image.asset(
+                        'assets/image/Vector (1).png',
+                        width: 12,
+                        height: 12,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(timeAgo(widget.item.postedAt),
+                          style: const TextStyle(
+                              fontSize: 12, color: Colors.grey)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// ---------- MOCK DATA ----------
+class FeedItem {
+  final String userId;
+  final String username;
+  final String title;
+  final String snippet;
+  final int comments;
+  final DateTime postedAt;
+  final String avatarPng;
+
+  FeedItem({
+    required this.userId,
+    required this.username,
+    required this.title,
+    required this.snippet,
+    required this.comments,
+    required this.postedAt,
+    required this.avatarPng,
+  });
 }

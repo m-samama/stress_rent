@@ -24,7 +24,7 @@ class StressLevelUI extends StatelessWidget {
         return const Center(child: Text("No Stress Levels Found"));
       }
 
-      // ✅ Generate bar keys only once (when list changes)
+      //  Generate bar keys only once (when list changes)
       if (controller.barKeys.isEmpty ||
           controller.barKeys.length != controller.stressLevels.length) {
         controller.barKeys = List.generate(
@@ -157,7 +157,7 @@ class StressLevelUI extends StatelessWidget {
                 ),
               ),
 
-              //* ❤️ Heart (Animated)
+              //* Heart (Animated)
               Obx(() {
                 return AnimatedPositioned(
                   duration: const Duration(milliseconds: 300),

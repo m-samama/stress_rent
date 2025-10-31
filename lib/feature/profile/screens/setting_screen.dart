@@ -4,15 +4,12 @@ import 'package:get/get.dart';
 import 'package:get/get_rx/src/rx_typedefs/rx_typedefs.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:stress_rant/core/helper/responsive_helper.dart';
-import 'package:stress_rant/core/utils/size_config.dart';
-import 'package:stress_rant/feature/auth/screens/sign_in_screen.dart';
-import 'package:stress_rant/feature/bottom_nav/widgets/bottom_nav_btn.dart';
+
 import 'package:stress_rant/feature/home/screens/notification.dart';
 import 'package:stress_rant/feature/profile/controller/logout_controller.dart';
 import 'package:stress_rant/feature/profile/screens/about_screen.dart';
 import 'package:stress_rant/feature/profile/screens/account_details.dart';
 import 'package:stress_rant/feature/profile/screens/help_screen.dart';
-import 'package:stress_rant/feature/profile/screens/profile_screen.dart';
 import 'package:stress_rant/feature/profile/screens/purchase_premium_featre.dart';
 import '../../../../core/components/custom_button.dart';
 import '../../../../core/components/custom_outline_button.dart';
@@ -91,10 +88,14 @@ class SettingScreen extends StatelessWidget {
                 children: [
                   GestureDetector(
                     onTap: () {
-                      Get.to(ProfileScreen());
+                      final profileController =
+                          Get.find<ChangeProfileController>();
+                      profileController
+                          .updateIndex(0); 
                     },
-                    child: Icon(Icons.arrow_back_ios_sharp),
+                    child: const Icon(Icons.arrow_back_ios_sharp),
                   ),
+
                   SizedBox(
                     width: width / 3.4,
                   ),
@@ -288,116 +289,6 @@ class SettingScreen extends StatelessWidget {
                     ),
                   ],
                 )),
-          ],
-        ),
-      ),
-      bottomNavigationBar: _buildBottomNavBar(),
-    );
-  }
-
-  /// ✅ Reusable Bottom Nav Widget
-  Widget _buildBottomNavBar() {
-    return Obx(
-      () => Container(
-        width: AppSizes.screenWidth,
-        height: AppSizes.blockSizeHorizontal * 20,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
-        ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fill(
-              left: AppSizes.blockSizeHorizontal * 3,
-              right: AppSizes.blockSizeHorizontal * 3,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  BottomNavBtn(
-                    icon: "assets/icons/selected_home.png",
-                    unSelectedIcon: "assets/icons/home.png",
-                    currentIndex: navController.currentIndex.value,
-                    index: 0,
-                    bottomText: "Home",
-                    onPressed: navController.updateIndex,
-                  ),
-                  BottomNavBtn(
-                    icon: "assets/icons/selected_search.png",
-                    unSelectedIcon: "assets/icons/search.png",
-                    currentIndex: navController.currentIndex.value,
-                    index: 1,
-                    bottomText: "Explore",
-                    onPressed: navController.updateIndex,
-                  ),
-                  SizedBox(width: AppSizes.blockSizeHorizontal * 12),
-                  BottomNavBtn(
-                    icon: "assets/icons/selected_message.png",
-                    unSelectedIcon: "assets/icons/message.png",
-                    currentIndex: navController.currentIndex.value,
-                    index: 3,
-                    bottomText: "Chat",
-                    onPressed: navController.updateIndex,
-                  ),
-                  BottomNavBtn(
-                    icon: "assets/icons/selected_profile.png",
-                    unSelectedIcon: "assets/icons/profile.png",
-                    currentIndex: navController.currentIndex.value,
-                    index: 4,
-                    bottomText: "Profile",
-                    onPressed: navController.updateIndex,
-                  ),
-                ],
-              ),
-            ),
-
-            /// Indicator
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 300),
-              top: -AppSizes.blockSizeHorizontal * 0.5,
-              left: navController.animatedPositionedLeftValue(),
-              child: navController.currentIndex.value == 2
-                  ? const SizedBox()
-                  : Container(
-                      height: AppSizes.blockSizeHorizontal * 0.8,
-                      width: AppSizes.blockSizeHorizontal * 12,
-                      decoration: BoxDecoration(
-                        color: const Color(0xff86C5D8),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-            ),
-
-            /// FAB
-            Positioned(
-              top: -AppSizes.blockSizeHorizontal * 6,
-              left: (AppSizes.screenWidth / 2) -
-                  (AppSizes.blockSizeHorizontal * 7.2),
-              child: Column(
-                children: [
-                  FloatingActionButton(
-                    onPressed: navController.updateSelectedBar,
-                    backgroundColor: AppColors.primaryColor,
-                    shape: const CircleBorder(),
-                    child: const Icon(Icons.add, color: Colors.white),
-                  ),
-                  const SizedBox(height: 12),
-                  navController.currentIndex.value == 2
-                      ? Container(
-                          height: AppSizes.blockSizeHorizontal * 0.8,
-                          width: AppSizes.blockSizeHorizontal * 12,
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryColor,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        )
-                      : const SizedBox(),
-                ],
-              ),
-            ),
           ],
         ),
       ),

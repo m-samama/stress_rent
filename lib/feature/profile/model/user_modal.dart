@@ -24,12 +24,14 @@ class UsersProfile2 {
   final String? email;
   final String? avatar;
   final String? cover;
-
   final String? bio;
   final String? location;
   final String? phoneNo;
   final String? dob;
   final String? createdAt;
+  final String? iconTheme; // 🆕 added
+  final StressLevel2? stressLevel; // 🆕 added
+  final UserPost2? latestPost; // 🆕 added
   final UserStats2? stats;
   final bool? isFollowing;
   final List<UserPost2> posts;
@@ -45,6 +47,9 @@ class UsersProfile2 {
     required this.phoneNo,
     required this.dob,
     required this.createdAt,
+    required this.iconTheme,
+    required this.stressLevel,
+    required this.latestPost,
     required this.stats,
     required this.isFollowing,
     required this.posts,
@@ -62,6 +67,13 @@ class UsersProfile2 {
       phoneNo: json['phoneNo'] ?? '',
       dob: json['dob'] ?? '',
       createdAt: json['created_at'] ?? '',
+      iconTheme: json['icon_theme'] ?? '', // 🆕 added
+      stressLevel: json['stress_level'] != null
+          ? StressLevel2.fromJson(json['stress_level'])
+          : null, // 🆕 added
+      latestPost: json['latest_post'] != null
+          ? UserPost2.fromJson(json['latest_post'])
+          : null, // 🆕 added
       stats: UserStats2.fromJson(json['stats'] ?? {}),
       isFollowing: json['is_following'] ?? false,
       posts: (json['posts'] as List? ?? [])
@@ -101,10 +113,12 @@ class UserPost2 {
   final String stressorName;
   final String stressorIcon;
   final String stressorColor;
+  final String? iconTheme; // 🆕 added
   final int likesCount;
   final int commentsCount;
   final String createdAtFormatted;
   final bool isLiked;
+  final StressLevel2? userStressLevel; // 🆕 added
 
   UserPost2({
     required this.id,
@@ -116,10 +130,12 @@ class UserPost2 {
     required this.stressorName,
     required this.stressorIcon,
     required this.stressorColor,
+    required this.iconTheme,
     required this.likesCount,
     required this.commentsCount,
     required this.createdAtFormatted,
     required this.isLiked,
+    required this.userStressLevel,
   });
 
   factory UserPost2.fromJson(Map<String, dynamic> json) {
@@ -133,10 +149,40 @@ class UserPost2 {
       stressorName: json['stressor_name'] ?? '',
       stressorIcon: json['stressor_icon'] ?? '',
       stressorColor: json['stressor_color'] ?? '',
+      iconTheme: json['icon_theme'] ?? '', // 🆕 added
       likesCount: json['likes_count'] ?? 0,
       commentsCount: json['comments_count'] ?? 0,
       createdAtFormatted: json['created_at_formatted'] ?? '',
       isLiked: json['is_liked'] ?? false,
+      userStressLevel: json['user_stress_level'] != null
+          ? StressLevel2.fromJson(json['user_stress_level'])
+          : null, // 🆕 added
+    );
+  }
+}
+
+class StressLevel2 {
+  final int? levelNumber;
+  final String? emoji;
+  final String? description;
+  final String? color;
+  final String? theme;
+
+  StressLevel2({
+    required this.levelNumber,
+    required this.emoji,
+    required this.description,
+    required this.color,
+    required this.theme,
+  });
+
+  factory StressLevel2.fromJson(Map<String, dynamic> json) {
+    return StressLevel2(
+      levelNumber: json['level_number'] ?? 0,
+      emoji: json['emoji'] ?? '',
+      description: json['description'] ?? '',
+      color: json['color'] ?? '',
+      theme: json['theme'] ?? '',
     );
   }
 }

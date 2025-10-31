@@ -71,10 +71,24 @@ class StressLevelController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+     restoreSelectedIndex(); 
     fetchStressLevels();
   }
 
-  /// ✅ Fetch all stress levels (GET)
+    /// Load saved selected index
+  Future<void> restoreSelectedIndex() async {
+    await prefs.init();
+    final savedIndex = prefs.getInt('selectedStressIndex') ?? 0;
+    selectedIndex.value = savedIndex;
+  }
+
+  /// Save selected index persistently
+  Future<void> saveSelectedIndex(int index) async {
+    await prefs.init();
+    await prefs.setInt('selectedStressIndex', index);
+  }
+
+  /// Fetch all stress levels (GET)
   Future<void> fetchStressLevels() async {
     final url = Uri.parse('${Utils.baseUrl}/stress-levels/');
     try {
@@ -95,13 +109,14 @@ class StressLevelController extends GetxController {
     }
   }
 
-  /// 🟢 When user taps a bar (selects stress level)
+  /// When user taps a bar (selects stress level)
   void selectBar(int index) async {
     selectedIndex.value = index;
+     await saveSelectedIndex(index);
 
     final selectedLevel = stressLevels[index].levelNumber;
 
-    // 🔄 Update to backend
+    // Update to backend
     await updateStressLevel(
       level: selectedLevel ?? 0,
       notes: "Feeling ${stressLevels[index].description}",
@@ -140,14 +155,14 @@ class StressLevelController extends GetxController {
         final parsed = StressLevelUpdateResponse.fromJson(data);
 
         Get.snackbar(
-          "✅ Success",
+          " Success",
           "Stress level updated: ${parsed.data.description}",
         );
 
-        // 🔁 Refresh stress level list
+        // Refresh stress level list
         await fetchStressLevels();
 
-        // 🔄 Refresh profile (so emoji & color update in ProfileScreen)
+        // Refresh profile (so emoji & color update in ProfileScreen)
         if (Get.isRegistered<FetchProfileController>()) {
           final fetchProfile = Get.find<FetchProfileController>();
           await fetchProfile.fetchProfileDetails();

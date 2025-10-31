@@ -201,7 +201,6 @@ class _FeedTileState extends State<FeedTile> {
       description: "Inappropriate content reported",
     );
 
-    // Agar successfully report ho gaya to us post ko remove kar do
     postController.posts.removeWhere((p) => p.id == widget.postId);
   }
 
@@ -217,6 +216,7 @@ class _FeedTileState extends State<FeedTile> {
     postController.posts.removeWhere((p) => p.id == widget.postId);
   }
 
+  final homeController = Get.find<ChangeHomeController>();
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -245,15 +245,20 @@ class _FeedTileState extends State<FeedTile> {
                 Row(
                   children: [
                     GestureDetector(
+                      // onTap: () {
+                      //   if (widget.item.userId.isNotEmpty) {
+                      //     Navigator.push(
+                      //       context,
+                      //       MaterialPageRoute(
+                      //         builder: (context) =>
+                      //             UserProfileScreen(userId: widget.item.userId),
+                      //       ),
+                      //     );
+                      //   }
+                      // },
                       onTap: () {
                         if (widget.item.userId.isNotEmpty) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  UserProfileScreen(userId: widget.item.userId),
-                            ),
-                          );
+                          homeController.openUserProfile(widget.item.userId);
                         }
                       },
                       child: widget.item.avatarPng.startsWith('http')

@@ -9,6 +9,26 @@ import 'package:stress_rant/feature/profile/screens/profile_followers.dart';
 import 'package:stress_rant/feature/profile/screens/profile_screen.dart';
 import 'package:stress_rant/feature/profile/screens/setting_screen.dart';
 
+import 'package:stress_rant/feature/profile/screens/user_profile.dart';
+
+class ChangeuserProfileScreens extends StatelessWidget {
+  final String userId;
+  ChangeuserProfileScreens({super.key, required this.userId});
+
+  final controller = Get.put(ChangeuserProfileController());
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      if (controller.currentIndex.value == 0) {
+        return UserProfileScreen(userId: userId);
+      } else {
+        return UserProfileScreen(userId: userId);
+      }
+    });
+  }
+}
+
 class ChangeProfileScreens extends StatelessWidget {
   ChangeProfileScreens({super.key});
 
@@ -16,22 +36,23 @@ class ChangeProfileScreens extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx((){
-      if(controller.currentIndex.value == 0){
+    return Obx(() {
+      if (controller.currentIndex.value == 0) {
         return ProfileScreen();
-      }else if(controller.currentIndex.value == 1){
+      } else if (controller.currentIndex.value == 1) {
         return ProfileFollowers();
-      }else if(controller.currentIndex.value == 2){
+      } else if (controller.currentIndex.value == 2) {
         return SettingScreen();
-      }else if(controller.currentIndex.value == 3){
+      } else if (controller.currentIndex.value == 3) {
         return AccountDetails();
-      }else if(controller.currentIndex.value == 4){
+      } else if (controller.currentIndex.value == 4) {
         return AboutScreen();
-      }else if(controller.currentIndex.value == 5){
+      } else if (controller.currentIndex.value == 5) {
         return HelpScreen();
-      }else if(controller.currentIndex.value == 6){
+      } else if (controller.currentIndex.value == 6) {
         return ContactUs();
-      }{
+      }
+      {
         return ProfileScreen();
       }
     });

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:stress_rant/core/utils/app_colors.dart';
 import 'package:stress_rant/feature/bottom_nav/screens/screens.dart';
+import 'package:stress_rant/feature/explore/controller/change_explore_controller.dart';
+import 'package:stress_rant/feature/home/controller/change_home_controller.dart';
 import 'package:stress_rant/feature/post/screens/post_screen.dart';
 import '../../../../core/utils/size_config.dart';
 import '../controller/bottom_nav_controller.dart';
@@ -15,6 +17,14 @@ class HomeNavScreen extends StatefulWidget {
 }
 
 class _HomeNavScreenState extends State<HomeNavScreen> {
+  @override
+void initState() {
+  super.initState();
+  Get.put(ChangeHomeController());
+  Get.put(ChangeExploreController());
+  Get.put(ChangeSearchController());
+}
+
   final controller = Get.find<BottomNavController>();
 
   @override

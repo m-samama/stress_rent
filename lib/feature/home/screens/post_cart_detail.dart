@@ -179,15 +179,15 @@ class _PostCartDetailState extends State<PostCartDetail> {
                           ),
                         ),
                       ),
-                      Row(
-                        children: [
-                          Image.asset('assets/image/Vector (3).png',
-                              width: 20, height: 20),
-                          const SizedBox(width: 12),
-                          Image.asset('assets/image/Vector (2).png',
-                              width: 20, height: 20),
-                        ],
-                      ),
+                      // Row(
+                      //   children: [
+                      //     Image.asset('assets/image/Vector (3).png',
+                      //         width: 20, height: 20),
+                      //     const SizedBox(width: 12),
+                      //     Image.asset('assets/image/Vector (2).png',
+                      //         width: 20, height: 20),
+                      //   ],
+                      // ),
                     ],
                   ),
                 ),
@@ -644,4 +644,3 @@ class _PostCartDetailState extends State<PostCartDetail> {
     }
   }
 }
-

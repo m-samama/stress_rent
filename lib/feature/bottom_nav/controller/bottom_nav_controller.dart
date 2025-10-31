@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:stress_rant/feature/explore/controller/change_explore_controller.dart';
 import 'package:stress_rant/feature/home/controller/change_home_controller.dart';
+import 'package:stress_rant/feature/profile/controller/change_profile_controller.dart';
 
 import '../../../../core/utils/size_config.dart';
 
@@ -44,11 +46,32 @@ class BottomNavController extends GetxController {
   }
 
   //* Call this from BottomNavBtn onPressed
+  // void updateIndex(int index) {
+  //   if (index == 0) {
+  //     if (Get.isRegistered<ChangeHomeController>()) {
+  //       Get.find<ChangeHomeController>().updateIndex(0);
+  //     }
+  //   }
+
+  //   jumpToPage(index); // jump instantly without animation
+  // }
+
   void updateIndex(int index) {
-    // 👇 Reset nested Home controller if Home tab is tapped
     if (index == 0) {
       if (Get.isRegistered<ChangeHomeController>()) {
         Get.find<ChangeHomeController>().updateIndex(0);
+      }
+    }
+
+    if (index == 1) {
+      if (Get.isRegistered<ChangeExploreController>()) {
+        Get.find<ChangeExploreController>().updateIndex(0);
+      }
+    }
+
+    if (index == 4) {
+      if (Get.isRegistered<ChangeProfileController>()) {
+        Get.find<ChangeProfileController>().updateIndex(0);
       }
     }
 

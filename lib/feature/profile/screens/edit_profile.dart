@@ -36,7 +36,7 @@ class _EditProfileState extends State<EditProfile> {
     ever(fetchProfile.profileResponse, (profile) {
       if (profile != null) {
         usernameController.text = profile.username ?? '';
-        postController.text = profile.latestPost ?? '';
+        // postController.text = profile.latestPost ?? '';
         bioController.text = profile.bio ?? '';
         setState(() {});
       }
@@ -45,7 +45,7 @@ class _EditProfileState extends State<EditProfile> {
     final profile = fetchProfile.profileResponse.value;
     if (profile != null) {
       usernameController.text = profile.username ?? '';
-      postController.text = profile.latestPost ?? '';
+      // postController.text = profile.latestPost ?? '';
       bioController.text = profile.bio ?? '';
     }
   }
@@ -208,102 +208,108 @@ class _EditProfileState extends State<EditProfile> {
                     ),
                   ),
 
-           Stack(
-  children: [
-    GetX<UploadCoverController>(
-      init: UploadCoverController(),
-      builder: (coverCtrl) {
-        final fetchProfile = Get.find<FetchProfileController>();
-        final profile = fetchProfile.profileResponse.value;
+                  Stack(
+                    children: [
+                      GetX<UploadCoverController>(
+                        init: UploadCoverController(),
+                        builder: (coverCtrl) {
+                          final fetchProfile =
+                              Get.find<FetchProfileController>();
+                          final profile = fetchProfile.profileResponse.value;
 
-        //  Decide which image to show
-        final coverToShow = coverCtrl.coverUrl.value.isNotEmpty
-            ? coverCtrl.coverUrl.value
-            : (profile?.cover ?? "assets/image/profile_background.png");
+                          //  Decide which image to show
+                          final coverToShow =
+                              coverCtrl.coverUrl.value.isNotEmpty
+                                  ? coverCtrl.coverUrl.value
+                                  : (profile?.cover ??
+                                      "assets/image/profile_background.png");
 
-        return GestureDetector(
-          onTap: () async {
-            File? file = await pickImageFromGallery();
-            if (file != null) {
-              await coverCtrl.uploadCover(file);
-            }
-          },
-          child: Stack(
-            children: [
-              //  Background Cover Image
-              coverToShow.startsWith("http")
-                  ? Image.network(
-                      coverToShow,
-                      height: 200.h,
-                      width: 440.w,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Image.asset(
-                        "assets/image/profile_background.png",
-                        height: 200.h,
-                        width: 440.w,
-                        fit: BoxFit.cover,
-                      ),
-                    )
-                  : Image.asset(
-                      coverToShow,
-                      height: 200.h,
-                      width: 440.w,
-                      fit: BoxFit.cover,
-                    ),
+                          return GestureDetector(
+                            onTap: () async {
+                              File? file = await pickImageFromGallery();
+                              if (file != null) {
+                                await coverCtrl.uploadCover(file);
+                              }
+                            },
+                            child: Stack(
+                              children: [
+                                //  Background Cover Image
+                                coverToShow.startsWith("http")
+                                    ? Image.network(
+                                        coverToShow,
+                                        height: 200.h,
+                                        width: 440.w,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) =>
+                                            Image.asset(
+                                          "assets/image/profile_background.png",
+                                          height: 200.h,
+                                          width: 440.w,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      )
+                                    : Image.asset(
+                                        coverToShow,
+                                        height: 200.h,
+                                        width: 440.w,
+                                        fit: BoxFit.cover,
+                                      ),
 
-              // Loader while uploading
-              if (coverCtrl.isUploading.value)
-                Container(
-                  height: 200.h,
-                  width: 440.w,
-                  color: Colors.black.withOpacity(0.4),
-                  child: const Center(
-                    child: CircularProgressIndicator(color: Colors.white),
-                  ),
-                ),
+                                // Loader while uploading
+                                if (coverCtrl.isUploading.value)
+                                  Container(
+                                    height: 200.h,
+                                    width: 440.w,
+                                    color: Colors.black.withOpacity(0.4),
+                                    child: const Center(
+                                      child: CircularProgressIndicator(
+                                          color: Colors.white),
+                                    ),
+                                  ),
 
-              //  Edit button
-              Positioned(
-                bottom: 10,
-                right: 10,
-                child: Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        blurRadius: 4,
-                        offset: const Offset(2, 2),
+                                //  Edit button
+                                Positioned(
+                                  bottom: 10,
+                                  right: 10,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.2),
+                                          blurRadius: 4,
+                                          offset: const Offset(2, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: const Icon(Icons.edit,
+                                        color: Colors.black, size: 18),
+                                  ),
+                                ),
+
+                                //  Back Button
+                                Positioned(
+                                  top: 40.h,
+                                  left: 16.w,
+                                  child: GestureDetector(
+                                    onTap: () => Navigator.pop(context),
+                                    child: Image.asset(
+                                      'assets/image/arrownon.png',
+                                      width: 18,
+                                      height: 18,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
-                  child: const Icon(Icons.edit, color: Colors.black, size: 18),
-                ),
-              ),
-
-              //  Back Button
-              Positioned(
-                top: 40.h,
-                left: 16.w,
-                child: GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: Image.asset(
-                    'assets/image/arrownon.png',
-                    width: 18,
-                    height: 18,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    ),
-  ],
-),
 
                   gapH32,
 
@@ -323,18 +329,18 @@ class _EditProfileState extends State<EditProfile> {
                               _inputDecoration("Username", Icons.person),
                         ),
                         const SizedBox(height: 15),
-                        Text(
-                          "Latest Post",
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 12),
-                        ),
-                        const SizedBox(height: 6),
-                        TextField(
-                          controller: postController,
-                          decoration:
-                              _inputDecoration("Latest Post", Icons.article),
-                        ),
-                        const SizedBox(height: 15),
+                        // Text(
+                        //   "Latest Post",
+                        //   style: TextStyle(
+                        //       fontWeight: FontWeight.bold, fontSize: 12),
+                        // ),
+                        // const SizedBox(height: 6),
+                        // TextField(
+                        //   controller: postController,
+                        //   decoration:
+                        //       _inputDecoration("Latest Post", Icons.article),
+                        // ),
+                        // const SizedBox(height: 15),
                         const Text(
                           "Bio",
                           style: TextStyle(
@@ -494,8 +500,6 @@ class _EditProfileState extends State<EditProfile> {
                   },
                 ),
               ),
-
-         
             ],
           ),
         ),
@@ -698,7 +702,6 @@ class _InterestAndGoalsState extends State<InterestAndGoals> {
                 ),
               ],
             ),
-
             Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [

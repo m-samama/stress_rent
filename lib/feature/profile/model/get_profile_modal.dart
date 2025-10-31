@@ -25,18 +25,21 @@ class UsersProfile {
   final String? avatar;
   final String? cover;
   final String? bio;
-  final String? latestPost;
+  final UserPost? latestPost;
+  // final String? latestPost;
   final String? location;
   final String? phoneNo;
   final String? dob;
   final String? createdAt;
+  final String? iconTheme;
   final Stats? stats;
   final List<UserFollower>? followersList;
   final List<UserFollower>? followingList;
   final List<UserPost>? posts;
+  final StressLevel? stressLevel;
 
   /// 🟩 Added stress_level
-  final StressLevel? stressLevel;
+  // final StressLevel? stressLevel;
 
   /// 🟩 Added new fields from JSON
   final List<StressorItem>? stressors;
@@ -59,6 +62,7 @@ class UsersProfile {
     this.followingList,
     this.posts,
     this.stressLevel,
+    this.iconTheme,
 
     /// 🟩 Constructor me naya add
     this.stressors,
@@ -69,7 +73,8 @@ class UsersProfile {
     String? username,
     String? bio,
     String? cover,
-    String? latestPost,
+    // String? latestPost,
+    UserPost? latestPost,
   }) {
     return UsersProfile(
       id: id,
@@ -77,6 +82,7 @@ class UsersProfile {
       bio: bio ?? this.bio,
       avatar: avatar ?? this.avatar,
       cover: cover ?? this.cover,
+      // latestPost: latestPost ?? this.latestPost,
       latestPost: latestPost ?? this.latestPost,
       stats: stats,
       stressLevel: stressLevel,
@@ -91,16 +97,35 @@ class UsersProfile {
       avatar: json['avatar'],
       cover: json['cover_image'],
       bio: json['bio'],
-      latestPost: json['latest_post'],
+      // latestPost: json['latest_post'],
       location: json['location'],
       phoneNo: json['phoneNo'],
       dob: json['dob'],
       createdAt: json['created_at'],
+
+      /// 🔹 Latest post object
+      latestPost: json['latest_post'] != null
+          ? UserPost.fromJson(json['latest_post'])
+          : null,
+
+      /// 🔹 Stress level
+      stressLevel: json['stress_level'] != null
+          ? StressLevel.fromJson(json['stress_level'])
+          : null,
+
+      /// 🔹 Stats
       stats: json['stats'] != null ? Stats.fromJson(json['stats']) : null,
+
+      /// 🔹 Followers & Following list
       followersList: (json['followers_list'] as List?)
               ?.map((e) => UserFollower.fromJson(e))
               .toList() ??
           [],
+      // stats: json['stats'] != null ? Stats.fromJson(json['stats']) : null,
+      // followersList: (json['followers_list'] as List?)
+      //         ?.map((e) => UserFollower.fromJson(e))
+      //         .toList() ??
+      //     [],
       followingList: (json['following_list'] as List?)
               ?.map((e) => UserFollower.fromJson(e))
               .toList() ??
@@ -110,9 +135,9 @@ class UsersProfile {
               [],
 
       ///  stress_level parsing
-      stressLevel: json['stress_level'] != null
-          ? StressLevel.fromJson(json['stress_level'])
-          : null,
+      // stressLevel: json['stress_level'] != null
+      //     ? StressLevel.fromJson(json['stress_level'])
+      //     : null,
 
       /// New: stressors list parsing
       stressors: (json['stressors'] as List?)
@@ -134,12 +159,14 @@ class StressLevel {
   final String? emoji;
   final String? description;
   final String? color;
+  final String? theme;
 
   StressLevel({
     this.levelNumber,
     this.emoji,
     this.description,
     this.color,
+    this.theme,
   });
 
   factory StressLevel.fromJson(Map<String, dynamic> json) {
@@ -148,6 +175,7 @@ class StressLevel {
       emoji: json['emoji'],
       description: json['description'],
       color: json['color'],
+      theme: json['theme'],
     );
   }
 }
@@ -179,6 +207,7 @@ class UserFollower {
   final int? postCount;
   final int? mutualFollowers;
   final bool? isFollowingBack;
+  final String? latestPost;
 
   UserFollower({
     this.id,
@@ -190,6 +219,7 @@ class UserFollower {
     this.postCount,
     this.mutualFollowers,
     this.isFollowingBack,
+    this.latestPost,
   });
 
   factory UserFollower.fromJson(Map<String, dynamic> json) {
@@ -203,6 +233,7 @@ class UserFollower {
       postCount: json['post_count'],
       mutualFollowers: json['mutual_followers'],
       isFollowingBack: json['is_following_back'],
+      latestPost: json['latest_post'],
     );
   }
 }
@@ -222,6 +253,7 @@ class UserPost {
   final String? createdAtFormatted;
   final List<dynamic>? recentComments;
   final bool? isLiked;
+  final StressLevel? userStressLevel;
 
   UserPost({
     this.id,
@@ -238,6 +270,7 @@ class UserPost {
     this.createdAtFormatted,
     this.recentComments,
     this.isLiked,
+    this.userStressLevel,
   });
 
   factory UserPost.fromJson(Map<String, dynamic> json) {
@@ -256,6 +289,9 @@ class UserPost {
       createdAtFormatted: json['created_at_formatted'],
       recentComments: json['recent_comments'] ?? [],
       isLiked: json['is_liked'],
+      userStressLevel: json['user_stress_level'] != null
+          ? StressLevel.fromJson(json['user_stress_level'])
+          : null,
     );
   }
 }

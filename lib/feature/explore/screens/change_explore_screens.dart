@@ -13,14 +13,15 @@ class ChangeExploreScreens extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      if (controller.currentIndex.value == 0) {
-        return ExploreScreen();
-      } else if (controller.currentIndex.value == 1) {
-        return SearchScreen();
-      } else if (controller.currentIndex.value == 2) {
-        return ExploreDetailScreen();
-      } else {
-        return ExploreScreen();
+      switch (controller.currentIndex.value) {
+        case 0:
+          return ExploreScreen();
+        case 1:
+          return SearchScreen();
+        case 2:
+          return ExploreDetailScreen();
+        default:
+          return ExploreScreen();
       }
     });
   }
@@ -28,22 +29,3 @@ class ChangeExploreScreens extends StatelessWidget {
 
 
 
-// class ChangeExploreScreens extends StatelessWidget {
-//   ChangeExploreScreens({super.key});
-
-//   final controller = Get.find<ChangeExploreController>();
-//   final selectedTitle = "".obs;
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Obx((){
-//       if(controller.currentIndex.value == 0){
-//         return ExploreScreen();
-//       }else if(controller.currentIndex.value == 1){
-//         return ExploreDetailScreen();
-//       }else{
-//         return ExploreScreen();
-//       }
-//     });
-//   }
-// }
