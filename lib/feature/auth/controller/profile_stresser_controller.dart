@@ -71,11 +71,11 @@ class StressLevelController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-     restoreSelectedIndex(); 
+    restoreSelectedIndex();
     fetchStressLevels();
   }
 
-    /// Load saved selected index
+  /// Load saved selected index
   Future<void> restoreSelectedIndex() async {
     await prefs.init();
     final savedIndex = prefs.getInt('selectedStressIndex') ?? 0;
@@ -90,10 +90,19 @@ class StressLevelController extends GetxController {
 
   /// Fetch all stress levels (GET)
   Future<void> fetchStressLevels() async {
+    final token = prefs.getString('userToken');
     final url = Uri.parse('${Utils.baseUrl}/stress-levels/');
     try {
+      final response = await http.get(
+        url,
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        // body: body,
+      );
       isLoading(true);
-      final response = await http.get(url);
+      // final response = await http.get(url);
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -112,7 +121,7 @@ class StressLevelController extends GetxController {
   /// When user taps a bar (selects stress level)
   void selectBar(int index) async {
     selectedIndex.value = index;
-     await saveSelectedIndex(index);
+    await saveSelectedIndex(index);
 
     final selectedLevel = stressLevels[index].levelNumber;
 

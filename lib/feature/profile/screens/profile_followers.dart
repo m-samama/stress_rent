@@ -7,7 +7,6 @@ import 'package:stress_rant/feature/chat/controller/change_chat_controller.dart'
 import 'package:stress_rant/feature/follower/controller/profile_follow_controller.dart';
 import 'package:stress_rant/feature/home/screens/notification.dart';
 import 'package:stress_rant/feature/profile/controller/fetch_profile_controller.dart';
-import 'package:stress_rant/feature/profile/screens/setting_screen.dart';
 import '../../../../core/components/custom_text.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../controller/change_profile_controller.dart';
@@ -77,10 +76,11 @@ class ProfileFollowers extends StatelessWidget {
                             ),
                             GestureDetector(
                               onTap: () {
-                                Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (context) => SettingScreen()));
+                                controller.updateIndex(2);
+                                // Navigator.push(
+                                //     context,
+                                //     MaterialPageRoute(
+                                //         builder: (context) => SettingScreen()));
                               },
                               child: Image.asset(
                                 "assets/icons/setting.png",

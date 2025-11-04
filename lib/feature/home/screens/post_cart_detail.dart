@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:stress_rant/common_widgets/custom_text.dart';
 import 'package:stress_rant/core/helper/responsive_helper.dart';
 import 'package:stress_rant/core/utils/app_colors.dart';
+import 'package:stress_rant/core/utils/gap.dart';
 import 'package:stress_rant/feature/home/controller/change_home_controller.dart';
 import 'package:stress_rant/feature/home/controller/comments_controller.dart';
 import 'package:stress_rant/feature/home/model/comments_modal.dart';
@@ -124,17 +125,17 @@ class _PostCartDetailState extends State<PostCartDetail> {
                       width: 35.w,
                     ),
                   ),
-                  SizedBox(width: 8.w),
-                  GestureDetector(
-                    onTap: () {
-                      changeHomeController.updateIndex(1);
-                    },
-                    child: Image.asset(
-                      "assets/icons/search_icon.png",
-                      height: 26.h,
-                      width: 26.w,
-                    ),
-                  ),
+                  // SizedBox(width: 8.w),
+                  // GestureDetector(
+                  //   onTap: () {
+                  //     changeHomeController.updateIndex(1);
+                  //   },
+                  //   child: Image.asset(
+                  //     "assets/icons/search_icon.png",
+                  //     height: 26.h,
+                  //     width: 26.w,
+                  //   ),
+                  // ),
                 ],
               ),
             ),
@@ -165,6 +166,11 @@ class _PostCartDetailState extends State<PostCartDetail> {
                     children: [
                       GestureDetector(
                         onTap: () => Navigator.pop(context),
+                          // onTap: () {
+                          //   final profileController =
+                          //       Get.find<ChangeProfileController>();
+                          //   profileController.updateIndex(0);
+                          // },
                         child: Image.asset('assets/image/arrownon.png',
                             width: 18, height: 18),
                       ),
@@ -385,19 +391,24 @@ class _PostCartDetailState extends State<PostCartDetail> {
   }
 
   Widget _commentRow(CommentModel c, {bool isReply = false}) {
+    final CommentLikeController likeController =
+        Get.put(CommentLikeController());
+
     replyControllers.putIfAbsent(c.id ?? '', () => TextEditingController());
     final replyController = replyControllers[c.id ?? '']!;
-    // ignore: unused_local_variable
     final isVisible = showReplyFieldMap[c.id ?? ''] ?? false;
-
-    //  Local reactive states for like/dislike
-    final RxBool isLiked = false.obs;
-    final RxBool isDisliked = false.obs;
-    final RxInt likeCount = (c.likesCount ?? 0).obs;
-    final RxInt dislikeCount = 0.obs;
 
     return Obx(() {
       final visible = showReplyFieldMap[c.id ?? ''] ?? false;
+
+      final liked = likeController.likedMap[c.id ?? ''] ?? c.userLiked ?? false;
+      final disliked =
+          likeController.dislikedMap[c.id ?? ''] ?? c.userDisliked ?? false;
+
+      final likeCount =
+          likeController.likeCountMap[c.id ?? ''] ?? c.likesCount ?? 0;
+      final dislikeCount =
+          likeController.dislikeCountMap[c.id ?? ''] ?? c.dislikesCount ?? 0;
 
       return Container(
         padding: EdgeInsets.fromLTRB(isReply ? 36 : 12, 10, 12, 10),
@@ -442,9 +453,6 @@ class _PostCartDetailState extends State<PostCartDetail> {
                     height: 25,
                     fit: BoxFit.cover,
                   ),
-
-            // CircleAvatar(
-            //     radius: 14, backgroundImage: NetworkImage(c.avatar ?? "")),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -472,8 +480,10 @@ class _PostCartDetailState extends State<PostCartDetail> {
                   const SizedBox(height: 4),
 
                   // Comment text
-                  Text(c.content ?? "",
-                      style: TextStyle(fontSize: 14.sp, color: Colors.black54)),
+                  Text(
+                    c.content ?? "",
+                    style: TextStyle(fontSize: 14.sp, color: Colors.black54),
+                  ),
 
                   const SizedBox(height: 6),
 
@@ -481,94 +491,83 @@ class _PostCartDetailState extends State<PostCartDetail> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      //  Like
+                      //  Like button
                       GestureDetector(
-                        onTap: () {
-                          if (isLiked.value) {
-                            isLiked.value = false;
-                            likeCount.value--;
-                          } else {
-                            isLiked.value = true;
-                            likeCount.value++;
-                            if (isDisliked.value) {
-                              isDisliked.value = false;
-                              dislikeCount.value--;
-                            }
-                          }
+                        onTap: () async {
+                          await likeController.toggleLike(
+                            postId: c.postId ?? '',
+                            commentId: c.id ?? '',
+                            currentLikes: likeCount,
+                            currentDislikes: dislikeCount,
+                          );
                         },
                         child: Row(
                           children: [
                             Image.asset(
                               'assets/image/Iconup.png',
-                              width: 18,
-                              height: 18,
-                              color: isLiked.value
+                              width: 20,
+                              height: 20,
+                              color: liked
                                   ? AppColors.primaryColor
                                   : Colors.black54,
                             ),
                             SizedBox(width: 4.w),
-                            Text(
-                              "${likeCount.value}",
-                              style: TextStyle(
-                                  fontSize: 12.sp, color: Colors.black54),
-                            ),
+                            Text("$likeCount",
+                                style: TextStyle(
+                                    fontSize: 10.sp, color: Colors.black54)),
                           ],
                         ),
                       ),
 
-                      SizedBox(width: 12.w),
+                      gapW20,
 
-                      //  Dislike
+                      // Dislike button (same API)
+
                       GestureDetector(
-                        onTap: () {
-                          if (isDisliked.value) {
-                            isDisliked.value = false;
-                            dislikeCount.value--;
-                          } else {
-                            isDisliked.value = true;
-                            dislikeCount.value++;
-                            if (isLiked.value) {
-                              isLiked.value = false;
-                              likeCount.value--;
-                            }
-                          }
+                        onTap: () async {
+                          await likeController.toggleDislike(
+                            postId: c.postId ?? '',
+                            commentId: c.id ?? '',
+                            currentLikes: likeCount,
+                            currentDislikes: dislikeCount,
+                          );
                         },
                         child: Row(
                           children: [
                             Image.asset(
                               'assets/image/Icondown.png',
-                              width: 18,
-                              height: 18,
-                              color: isDisliked.value
-                                  ? Colors.redAccent
-                                  : Colors.black54,
+                              width: 20,
+                              height: 20,
+                              color:
+                                  disliked ? Colors.redAccent : Colors.black54,
                             ),
                             SizedBox(width: 4.w),
-                            Text(
-                              "${dislikeCount.value}",
-                              style: TextStyle(
-                                  fontSize: 12.sp, color: Colors.black54),
-                            ),
+                            Text("$dislikeCount",
+                                style: TextStyle(
+                                    fontSize: 10.sp, color: Colors.black54)),
                           ],
                         ),
                       ),
 
                       SizedBox(width: 12.w),
 
-                      //  Comment icon
+                      // Comment icon
                       Image.asset('assets/image/Vector.png',
                           width: 15, height: 15),
-
                       SizedBox(width: 12.w),
 
-                      //  Reply toggle
-                      GestureDetector(
-                        onTap: () {
-                          showReplyFieldMap[c.id ?? ''] = !visible;
-                        },
-                        child: Image.asset('assets/image/Vectorshare.png',
-                            width: 15, height: 15),
-                      ),
+                      // ↩ Reply toggle
+                      if (!isReply)
+                        GestureDetector(
+                          onTap: () {
+                            showReplyFieldMap[c.id ?? ''] = !visible;
+                          },
+                          child: Image.asset(
+                            'assets/image/Vectorshare.png',
+                            width: 15,
+                            height: 15,
+                          ),
+                        ),
                     ],
                   ),
 

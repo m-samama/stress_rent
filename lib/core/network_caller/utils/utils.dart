@@ -1,5 +1,3 @@
-
-
 class Utils {
   static const String baseUrl =
       "https://stressrantapi.zillowdigital.com/api/v1";
@@ -34,7 +32,9 @@ class Utils {
 
   static String fetchSingleStressor(String id) => '/post?stressorId=$id';
 
+// commments reply like dislike get
   static String fetchpostcomments(String id) => '/post/$id';
+  static String postlike = '/post/like';
 
   // Post Endpoints
   static const String fetchPosts = '/post';
@@ -66,6 +66,8 @@ class Utils {
   static const String postBlock = '/blocks/block-user';
 //search
   static const String getSearch = '/search?q=';
+  static const String getexploreSearch = '/stressor/search?q=';
+
 
 //trending
   static const String mostCommentedPostsEndpoint = '/post/trending';

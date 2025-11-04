@@ -11,6 +11,7 @@ import 'package:stress_rant/feature/explore/controller/fetch_category_controller
 import 'package:stress_rant/feature/explore/controller/fetch_single_stressor_controller.dart';
 
 import 'package:stress_rant/feature/explore/screens/explore_detail_screen.dart';
+import 'package:stress_rant/feature/explore/screens/explore_search.dart';
 import '../../../core/components/custom_text.dart';
 import '../../../core/helper/responsive_helper.dart';
 import '../widgets/book_search_bar.dart';
@@ -71,12 +72,16 @@ class ExploreScreen extends StatelessWidget {
             BookSearchBar(
               controller: searchController,
               yourAction: () {
-                print("Search bar tapped!");
+                // 👉 Navigate to ExploreSearch screen when tapped
+                Get.to(() => const ExploreSearch(),
+                    transition: Transition.fadeIn);
               },
               onChanged: (value) {
-                print("Searching for: $value");
+                // Optional: If you want to start searching right here before navigating
+                // print("Searching for: $value");
               },
             ),
+
             SizedBox(height: 8.h),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),

@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:stress_rant/core/components/custom_button.dart';
 import 'package:stress_rant/core/helper/responsive_helper.dart';
 import 'package:stress_rant/core/utils/gap.dart';
+import 'package:stress_rant/feature/bottom_nav/controller/bottom_nav_controller.dart';
 import 'package:stress_rant/feature/profile/controller/update_stress_controller.dart';
 import 'package:stress_rant/feature/profile/screens/add.dart';
 import 'package:stress_rant/feature/profile/screens/profile_screen.dart';
@@ -28,6 +29,7 @@ class EditProfile extends StatefulWidget {
 }
 
 class _EditProfileState extends State<EditProfile> {
+  final navController = Get.find<BottomNavController>();
   @override
   void initState() {
     super.initState();
@@ -185,6 +187,7 @@ class _EditProfileState extends State<EditProfile> {
                               GestureDetector(
                                 onTap: () {
                                   //* changeHomeController.updateIndex(1);
+                                  controller.updateIndex(2);
                                 },
                                 child: Row(
                                   children: [
@@ -294,7 +297,11 @@ class _EditProfileState extends State<EditProfile> {
                                   top: 40.h,
                                   left: 16.w,
                                   child: GestureDetector(
-                                    onTap: () => Navigator.pop(context),
+                                    onTap: () {
+                                      final profileController =
+                                          Get.find<ChangeProfileController>();
+                                      profileController.updateIndex(0);
+                                    },
                                     child: Image.asset(
                                       'assets/image/arrownon.png',
                                       width: 18,
@@ -382,16 +389,19 @@ class _EditProfileState extends State<EditProfile> {
                           await Future.delayed(
                               const Duration(milliseconds: 300));
 
-                          Get.offAll(() => ProfileScreen());
+                          // Get.offAll(() => ProfileScreen());
+                          final profileController =
+                              Get.find<ChangeProfileController>();
+                          profileController.updateIndex(0);
                         },
                         text: "Save"),
                   ),
 
+                  gapH64,
                   gapH20,
                 ],
               ),
 
-              //* Profile Picture
               //* Profile Picture
               Positioned(
                 left: 150,

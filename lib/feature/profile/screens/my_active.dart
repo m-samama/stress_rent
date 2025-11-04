@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:stress_rant/core/helper/responsive_helper.dart';
 import 'package:stress_rant/core/utils/gap.dart';
+import 'package:stress_rant/feature/bottom_nav/controller/bottom_nav_controller.dart';
 import 'package:stress_rant/feature/follower/controller/follower_controller.dart';
 import 'package:stress_rant/feature/home/controller/fetch_post_controller.dart';
 import 'package:stress_rant/feature/home/screens/post_cart_detail.dart';
@@ -24,6 +25,7 @@ import '../controller/progress_controller.dart';
 
 class MyActivityScreen extends StatelessWidget {
   final progressController = Get.find<ProgressController>();
+  final navController = Get.find<BottomNavController>();
 
   //* Added binding
   final controller = Get.find<ChangeProfileController>();
@@ -178,7 +180,11 @@ class MyActivityScreen extends StatelessWidget {
                         top: 40.h,
                         left: 16.w,
                         child: GestureDetector(
-                          onTap: () => Navigator.pop(context),
+                          onTap: () {
+                            final profileController =
+                                Get.find<ChangeProfileController>();
+                            profileController.updateIndex(0);
+                          },
                           child: Image.asset(
                             'assets/image/arrownon.png',
                             width: 18,
@@ -435,7 +441,9 @@ class MyActivityScreen extends StatelessWidget {
                         );
                       }),
                     ],
-                  )
+                  ),
+                  gapH64,
+                  gapH64,
                 ],
               ),
 

@@ -146,9 +146,9 @@ import '../../profile/controller/fetch_profile_controller.dart';
 import '../../profile/controller/profile_bar_controller.dart';
 
 class OtpController extends GetxController {
-  RxString timerText = "32s".obs;
+  RxString timerText = "59s".obs;
   RxBool isReset = false.obs;
-  int countdown = 32;
+  int countdown = 59;
   late Timer _timer;
 
   var didNotReceivedText = "Did not receive code? ".obs;
@@ -171,8 +171,8 @@ class OtpController extends GetxController {
 
   void startTimer() {
     isReset.value = false;
-    countdown = 32;
-    timerText.value = "32s";
+    countdown = 59;
+    timerText.value = "59s";
 
     _timer = Timer.periodic(Duration(seconds: 1), (timer) {
       if (countdown > 0) {
@@ -203,16 +203,16 @@ class OtpController extends GetxController {
       String url = Utils.baseUrl + Utils.verifyOTP;
 
       final response = await NetworkCaller().postRequest(url, body: body);
-      logger.i("📨 Verify OTP Response: ${response.responseData}");
+      logger.i("Verify OTP Response: ${response.responseData}");
 
       if (response.isSuccess) {
         final verifyResponse =
             VerifyOtpResponse.fromJson(response.responseData);
 
-        // ✅ Save token
+        //  Save token
         await preferencesHelper.setString("userToken", verifyResponse.token);
 
-        // ✅ 👇 Fetch Profile Immediately After OTP Success
+        //  Fetch Profile Immediately After OTP Success
         if (Get.isRegistered<FetchProfileController>()) {
           final profileController = Get.find<FetchProfileController>();
           await profileController
@@ -222,7 +222,7 @@ class OtpController extends GetxController {
           await profileController.fetchProfileDetails();
         }
 
-        // ✅ Success Message
+        //  Success Message
         Get.snackbar(
           "Success",
           verifyResponse.message,
@@ -230,14 +230,14 @@ class OtpController extends GetxController {
           colorText: Colors.white,
         );
 
-        // ✅ Navigate to Home
+        //  Navigate to Home
         Get.offAll(HomeNavScreen());
       } else {
         Get.snackbar("Error", response.responseData['message'] ?? "Invalid OTP",
             backgroundColor: Colors.red, colorText: Colors.white);
       }
     } catch (e, s) {
-      logger.e("❌ verifyOTP Error", error: e, stackTrace: s);
+      logger.e(" verifyOTP Error", error: e, stackTrace: s);
       Get.snackbar("Error", "Something went wrong!",
           backgroundColor: Colors.red, colorText: Colors.white);
     } finally {
@@ -262,7 +262,7 @@ class OtpController extends GetxController {
 //     String url = Utils.baseUrl + Utils.verifyOTP;
 
 //     final response = await NetworkCaller().postRequest(url, body: body);
-//     logger.i("📨 Verify OTP Response: ${response.responseData}");
+//     logger.i(" Verify OTP Response: ${response.responseData}");
 
 //     if (response.isSuccess) {
 //       final verifyResponse = VerifyOtpResponse.fromJson(response.responseData);
@@ -276,7 +276,7 @@ class OtpController extends GetxController {
 //           backgroundColor: Colors.red, colorText: Colors.white);
 //     }
 //   } catch (e, s) {
-//     logger.e("❌ verifyOTP Error", error: e, stackTrace: s);
+//     logger.e(" verifyOTP Error", error: e, stackTrace: s);
 //     Get.snackbar("Error", "Something went wrong!",
 //         backgroundColor: Colors.red, colorText: Colors.white);
 //   } finally {
@@ -284,7 +284,7 @@ class OtpController extends GetxController {
 //   }
 // }
 
-  /// ✅ Resend OTP
+  /// Resend OTP
   Future<void> resendOTP() async {
     String email = signUpController.emailController.text.trim();
 

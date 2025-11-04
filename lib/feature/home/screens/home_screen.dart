@@ -163,7 +163,7 @@ class HomeScreen extends StatelessWidget {
                 },
               );
             }),
-
+            gapH64,
             gapH64,
           ],
         ),
@@ -596,153 +596,166 @@ class _HighlightCardCarouselState extends State<HighlightCardCarousel> {
     final emojiOrUrl = item.user?.stressLevel?.emoji ?? "";
     final isImage = emojiOrUrl.startsWith("http");
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8.0),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 8.0,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(10.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            /// Trending Header
-            Row(
-              children: [
-                const Spacer(),
-                Text(
-                  "Trending",
-                  style: TextStyle(
-                    color: AppColors.primaryColordark,
-                    fontSize: 18,
+    return GestureDetector(
+      onTap: () {
+        if (item.id != null && item.id!.isNotEmpty) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => PostCartDetail(postId: item.id!),
+            ),
+          );
+        }
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(8.0),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: 8.0,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(10.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              /// Trending Header
+              Row(
+                children: [
+                  const Spacer(),
+                  Text(
+                    "Trending",
+                    style: TextStyle(
+                      color: AppColors.primaryColordark,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Image.asset('assets/image/Icon.png', width: 22, height: 22),
+                  const Spacer(),
+                  Image.asset('assets/image/Vector.png', width: 18, height: 18),
+                ],
+              ),
+              const SizedBox(height: 10),
+
+              /// 👤 User + Emoji Avatar
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        if ((item.user?.id ?? "").isNotEmpty) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  UserProfileScreen(userId: item.user!.id!),
+                            ),
+                          );
+                        }
+                      },
+                      child: isImage
+                          ? Image.network(
+                              emojiOrUrl,
+                              width: 30,
+                              height: 30,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const Text(
+                                "",
+                                style: TextStyle(fontSize: 30),
+                              ),
+                            )
+                          : Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.grey.shade100,
+                                border: Border.all(color: Colors.grey.shade300),
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                emojiOrUrl.isNotEmpty ? emojiOrUrl : "",
+                                style: const TextStyle(fontSize: 30),
+                              ),
+                            ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      item.user?.username ?? "Unknown",
+                      style: TextStyle(
+                        color: AppColors.primaryColordark,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 10),
+
+              /// Title & Content
+              Center(
+                child: Text(
+                  item.title ?? "",
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Colors.black54,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Image.asset('assets/image/Icon.png', width: 22, height: 22),
-                const Spacer(),
-                Image.asset('assets/image/Vector.png', width: 18, height: 18),
-              ],
-            ),
-            const SizedBox(height: 10),
-
-            /// 👤 User + Emoji Avatar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      if ((item.user?.id ?? "").isNotEmpty) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                UserProfileScreen(userId: item.user!.id!),
-                          ),
-                        );
-                      }
-                    },
-                    child: isImage
-                        ? Image.network(
-                            emojiOrUrl,
-                            width: 30,
-                            height: 30,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Text(
-                              "",
-                              style: TextStyle(fontSize: 30),
-                            ),
-                          )
-                        : Container(
-                            width: 30,
-                            height: 30,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.grey.shade100,
-                              border: Border.all(color: Colors.grey.shade300),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              emojiOrUrl.isNotEmpty ? emojiOrUrl : "",
-                              style: const TextStyle(fontSize: 30),
-                            ),
-                          ),
+              ),
+              const SizedBox(height: 6),
+              Center(
+                child: Text(
+                  item.content ?? "",
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Colors.black54,
                   ),
-                  const SizedBox(width: 8),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const Spacer(),
+
+              /// Footer — comments + time
+              Row(
+                children: [
                   Text(
-                    item.user?.username ?? "Unknown",
-                    style: TextStyle(
-                      color: AppColors.primaryColordark,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                    "${item.engagementMetrics?.totalComments ?? 0}",
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                  const SizedBox(width: 5),
+                  Image.asset('assets/image/Vector2.png',
+                      width: 20, height: 20),
+                  const Spacer(),
+                  Image.asset('assets/image/Vector (1).png',
+                      width: 12, height: 12),
+                  const SizedBox(width: 5),
+                  Text(
+                    item.createdAtFormatted ?? "",
+                    style: const TextStyle(
+                      color: Color(0xFF666666),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
               ),
-            ),
-
-            const SizedBox(height: 10),
-
-            /// Title & Content
-            Center(
-              child: Text(
-                item.title ?? "",
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Colors.black54,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Center(
-              child: Text(
-                item.content ?? "",
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Colors.black54,
-                ),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const Spacer(),
-
-            /// Footer — comments + time
-            Row(
-              children: [
-                Text(
-                  "${item.engagementMetrics?.totalComments ?? 0}",
-                  style: const TextStyle(fontSize: 14),
-                ),
-                const SizedBox(width: 5),
-                Image.asset('assets/image/Vector2.png', width: 20, height: 20),
-                const Spacer(),
-                Image.asset('assets/image/Vector (1).png',
-                    width: 12, height: 12),
-                const SizedBox(width: 5),
-                Text(
-                  item.createdAtFormatted ?? "",
-                  style: const TextStyle(
-                    color: Color(0xFF666666),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -3,8 +3,11 @@ import 'package:get/get.dart';
 import 'package:stress_rant/feature/profile/controller/change_profile_controller.dart';
 import 'package:stress_rant/feature/profile/screens/about_screen.dart';
 import 'package:stress_rant/feature/profile/screens/account_details.dart';
+import 'package:stress_rant/feature/profile/screens/add.dart';
 import 'package:stress_rant/feature/profile/screens/contact_us.dart';
+import 'package:stress_rant/feature/profile/screens/edit_profile.dart';
 import 'package:stress_rant/feature/profile/screens/help_screen.dart';
+import 'package:stress_rant/feature/profile/screens/my_active.dart';
 import 'package:stress_rant/feature/profile/screens/profile_followers.dart';
 import 'package:stress_rant/feature/profile/screens/profile_screen.dart';
 import 'package:stress_rant/feature/profile/screens/setting_screen.dart';
@@ -51,7 +54,16 @@ class ChangeProfileScreens extends StatelessWidget {
         return HelpScreen();
       } else if (controller.currentIndex.value == 6) {
         return ContactUs();
+      } else if (controller.currentIndex.value == 7) {
+        return EditProfile();
+      } else if (controller.currentIndex.value == 8) {
+        return MyActivityScreen();
+      } else if (controller.currentIndex.value == 9) {
+        return JoySelectionScreen();
+      } else if (controller.currentIndex.value == 10) {
+        return StressorsSelectionScreen();
       }
+
       {
         return ProfileScreen();
       }

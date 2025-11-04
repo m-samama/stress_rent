@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:stress_rant/core/helper/sheared_prefarences_helper.dart';
 import 'package:stress_rant/core/network_caller/utils/utils.dart';
+import 'package:stress_rant/feature/profile/controller/change_profile_controller.dart';
 import 'package:stress_rant/feature/profile/controller/fetch_profile_controller.dart';
 import 'package:stress_rant/feature/profile/model/joy_and_stresser_modal.dart';
 import 'package:stress_rant/feature/profile/screens/profile_screen.dart';
@@ -83,7 +84,10 @@ class JoySelectionController extends GetxController {
         Get.snackbar("Success", "Interests saved successfully!");
         final fetchProfile = Get.find<FetchProfileController>();
         await fetchProfile.fetchProfileDetails(); // refresh
-        Get.offAll(() => ProfileScreen());
+        // Get.offAll(() => ProfileScreen());
+        Get.back();
+        final profileController = Get.find<ChangeProfileController>();
+        profileController.updateIndex(0);
       } else {
         Get.snackbar("Error", "Failed to save interests");
       }
@@ -171,7 +175,10 @@ class StressorsSelectionController extends GetxController {
         Get.snackbar("Success", "Interests saved successfully!");
         final fetchProfile = Get.find<FetchProfileController>();
         await fetchProfile.fetchProfileDetails(); // refresh
-        Get.offAll(() => ProfileScreen());
+        // Get.offAll(() => ProfileScreen());
+        Get.back();
+        final profileController = Get.find<ChangeProfileController>();
+        profileController.updateIndex(0);
       } else {
         Get.snackbar("Error", "Failed to save interests");
       }

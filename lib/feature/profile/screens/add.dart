@@ -6,6 +6,7 @@ import 'package:stress_rant/core/components/custom_button.dart';
 import 'package:stress_rant/core/helper/responsive_helper.dart';
 import 'package:stress_rant/core/utils/app_colors.dart';
 import 'package:stress_rant/core/utils/gap.dart';
+import 'package:stress_rant/feature/profile/controller/change_profile_controller.dart';
 import 'package:stress_rant/feature/profile/controller/joy_and_stress_controller.dart';
 
 class JoySelectionScreen extends StatefulWidget {
@@ -141,7 +142,14 @@ class _JoySelectionScreenState extends State<JoySelectionScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: CustomButton(
-                    onTap: controller.saveSelected,
+                    // onTap: controller.saveSelected,
+                    onTap: () async {
+                      //joyyy
+                      await controller.saveSelected();
+                      final profileController =
+                          Get.find<ChangeProfileController>();
+                      profileController.updateIndex(0);
+                    },
                     text: "Save",
                   ),
                 ),
@@ -290,7 +298,15 @@ class _StressorsSelectionScreenState extends State<StressorsSelectionScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: CustomButton(
-                    onTap: controller.saveSelected,
+                    // onTap: controller.saveSelected,
+                      onTap: () async {
+                      //joyyy
+                      await controller.saveSelected();
+                      final profileController =
+                          Get.find<ChangeProfileController>();
+                      profileController.updateIndex(0);
+                      
+                    },
                     text: "Save",
                   ),
                 ),

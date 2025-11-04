@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:logger/logger.dart';
+import 'package:stress_rant/feature/explore/model/explore_search_modal.dart';
 import 'package:stress_rant/feature/explore/model/exploreeeeeModal.dart';
-import 'package:stress_rant/feature/explore/model/stressor_response.dart';
+import 'package:stress_rant/feature/explore/model/stressor_response.dart' hide StressorResult;
 import '../../../../core/helper/sheared_prefarences_helper.dart';
 import '../../../../core/network_caller/service/service.dart';
 import '../../../../core/network_caller/utils/utils.dart';
@@ -53,6 +55,114 @@ class FetchCategoryController extends GetxController {
     fetchCategoryDetails();
   }
 }
+
+
+
+
+
+
+class ExploreSearchController extends GetxController {
+  final SharedPreferencesHelper preferencesHelper = SharedPreferencesHelper();
+  final Logger logger = Logger();
+
+  /// 🔄 Loading state
+  var isLoading = false.obs;
+
+  /// 📦 Search results list
+  RxList<StressorResultexplore> results = <StressorResultexplore>[].obs;
+
+  /// 🧠 Metadata info
+  Rx<StressorsMetadata?> metadata = Rx<StressorsMetadata?>(null);
+
+  /// ⏳ Debounce timer for smooth typing
+  Timer? _debounce;
+
+  /// 🧹 Clear old results
+  void clearResults() {
+    results.clear();
+    metadata.value = null;
+  }
+
+  /// 🧾 Check if no data found
+  bool get hasNoResults => results.isEmpty && !isLoading.value;
+
+  /// 🌐 Fetch explore stressors results from API
+  Future<void> fetchExploreResults(String query) async {
+    if (query.trim().isEmpty) {
+      clearResults();
+      return;
+    }
+
+    clearResults();
+    await preferencesHelper.init();
+
+    try {
+      isLoading.value = true;
+
+      // 🔗 API URL
+      final String url = "${Utils.baseUrl}${Utils.getexploreSearch}$query";
+      logger.i("🌐 Fetching explore results → $url");
+
+      final response = await NetworkCaller().getRequest(
+        url,
+        token: preferencesHelper.getString('userToken'),
+      );
+
+      final responseData = response.responseData;
+      logger.i("📩 API Response: $responseData");
+
+      if (responseData is Map<String, dynamic>) {
+        final searchResponse = StressorsResponse.fromJson(responseData);
+
+        if (searchResponse.data.results.isNotEmpty) {
+          results.assignAll(searchResponse.data.results);
+          metadata.value = searchResponse.data.metadata;
+
+          logger.i(
+              "✅ Explore search success — Total: ${results.length}, Query: ${metadata.value?.query}");
+        } else {
+          Get.snackbar("No Results", "No stressors found for this query.");
+          logger.w("⚠️ No stressors found for $query");
+        }
+      } else {
+        Get.snackbar("Error", "Unexpected response format from server.");
+        logger.e("Error: Unexpected response format from server.");
+      }
+    } catch (e, stack) {
+      logger.e("❌ Exception: $e", error: e, stackTrace: stack);
+      Get.snackbar("Error", "Something went wrong while searching stressors.");
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// 💨 Debounced search — triggers after typing delay
+  void onSearchChanged(String query) {
+    // cancel old debounce
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+
+    // run after 500ms delay
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      if (query.trim().isNotEmpty) {
+        fetchExploreResults(query);
+      } else {
+        clearResults();
+      }
+    });
+  }
+
+  @override
+  void onClose() {
+    _debounce?.cancel();
+    super.onClose();
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+  }
+}
+
 
 
 // class FetchCategoryController extends GetxController {

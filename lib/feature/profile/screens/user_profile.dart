@@ -113,8 +113,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               //  Shimmer while loading
                               if (profile == null) {
                                 return Shimmer.fromColors(
-                                  baseColor: const Color(0xFFD6F0FA),
-                                  highlightColor: const Color(0xFFF0F9FF),
+                                  baseColor: AppColors.primaryColor,
+                                  highlightColor: AppColors.primaryColordark,
                                   child: Container(
                                     height: 200.h,
                                     width: double.infinity,
@@ -143,9 +143,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                             if (loadingProgress == null)
                                               return child;
                                             return Shimmer.fromColors(
-                                              baseColor: Colors.grey.shade300,
+                                              baseColor: AppColors.primaryColor,
                                               highlightColor:
-                                                  Colors.grey.shade100,
+                                                  AppColors.primaryColordark,
                                               child: Container(
                                                 height: 200.h,
                                                 width: double.infinity,
@@ -266,15 +266,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                             FontWeight.w600,
                                                         color: Colors.black,
                                                       ),
-                                                      SizedBox(height: 4.h),
-                                                      CustomText(
-                                                        text:
-                                                            profile.email ?? "",
-                                                        fontSize: 14.sp,
-                                                        fontWeight:
-                                                            FontWeight.w400,
-                                                        color: Colors.grey,
-                                                      ),
+                                                      // SizedBox(height: 4.h),
+                                                      // CustomText(
+                                                      //   text:
+                                                      //       profile.email ?? "",
+                                                      //   fontSize: 14.sp,
+                                                      //   fontWeight:
+                                                      //       FontWeight.w400,
+                                                      //   color: Colors.grey,
+                                                      // ),
                                                     ],
                                                   ),
                                                 ],
@@ -417,7 +417,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 loadingBuilder:
                                     (context, child, loadingProgress) {
                                   if (loadingProgress == null) return child;
-                                  return CircularProgressIndicator();
+                                  return CircularProgressIndicator(
+                                    color: AppColors.primaryColor,
+                                  );
                                 },
                               ),
                             ),

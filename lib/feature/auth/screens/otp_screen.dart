@@ -5,7 +5,6 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
 import 'package:pinput/pinput.dart';
-import 'package:stress_rant/feature/bottom_nav/screens/home_nav_screen.dart';
 import '../../../../core/utils/image_path.dart';
 import '../../../core/components/custom_button.dart';
 import '../../../core/components/custom_text.dart';
@@ -85,7 +84,7 @@ class OtpScreen extends StatelessWidget {
                             alignment: AlignmentDirectional.center,
                             child: CustomText(
                               text:
-                                  "Enter the verification code sent to your phone number",
+                                  "Enter the verification code sent to your Email",
                               fontSize: 15.sp,
                               fontWeight: FontWeight.w400,
                               color: Colors.black.withValues(alpha: 0.6),

@@ -10,8 +10,6 @@ import 'package:stress_rant/feature/home/controller/fetch_post_controller.dart';
 import 'package:stress_rant/feature/home/screens/post_cart_detail.dart';
 import 'package:stress_rant/feature/home/widgets/shimmer_loader.dart';
 import 'package:stress_rant/feature/profile/controller/update_stress_controller.dart';
-import 'package:stress_rant/feature/profile/screens/edit_profile.dart';
-import 'package:stress_rant/feature/profile/screens/my_active.dart';
 import 'package:stress_rant/feature/profile/screens/profile_stresser.dart';
 
 import '../../../core/components/custom_outline_button.dart';
@@ -32,6 +30,19 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  String _resolveEmojiPath(String? emoji) {
+    if (emoji == null || emoji.isEmpty) {
+      return "assets/image/default.png";
+    }
+
+    if (emoji.startsWith("http")) {
+      return emoji; // network emoji
+    }
+
+    // local asset emoji
+    return emoji.contains("assets/") ? emoji : "assets/image/${emoji}";
+  }
+
   final progressController = Get.find<ProgressController>();
 
   //* Added binding
@@ -141,11 +152,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   children: [
                                     GestureDetector(
                                       onTap: () {
-                                        Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                                builder: (context) =>
-                                                    EditProfile()));
+                                        final controller =
+                                            Get.find<ChangeProfileController>();
+                                        controller.updateIndex(7);
+                                        // Navigator.push(
+                                        //     context,
+                                        //     MaterialPageRoute(
+                                        //         builder: (context) =>
+                                        //             EditProfile()));
                                       },
                                       child: Image.asset(
                                         "assets/icons/edit.png",
@@ -397,7 +411,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           children: [
                             CustomOutlineButton(
                               onTap: () {
-                                Get.to(() => MyActivityScreen());
+                                final controller =
+                                    Get.find<ChangeProfileController>();
+                                controller.updateIndex(8);
+                                // Get.to(() => MyActivityScreen());
                               },
                               text: "My Activity",
                               width: 120.w,
@@ -529,7 +546,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   SizedBox(
                     height: 8.h,
                   ),
-
                   Column(
                     children: [
                       CustomTitleText(
@@ -544,28 +560,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ),
                       Obx(() {
-                        if (fetchPosts.isLoading.value) {
+                        //  Agar data load ho raha hai
+                        if (fetchProfile.isProfileDetailsAvailable.value ||
+                            fetchPosts.isLoading.value) {
                           return const PostShimmerLoader();
                         }
 
-                        // ✅ Profile se directly latestPost lo
-                        final latestPost =
-                            fetchProfile.profileResponse.value?.latestPost;
+                        final profile = fetchProfile.profileResponse.value;
+                        final latestPost = profile?.latestPost;
 
-                        if (latestPost == null) {
+                        //  Agar null ya empty
+                        if (latestPost == null ||
+                            (latestPost.title?.isEmpty ?? true) &&
+                                (latestPost.content?.isEmpty ?? true)) {
                           return const Center(
                               child: Text("No latest post found"));
                         }
 
+                        //  FeedTile me proper values bhejein
                         return FeedTile(
                           postId: latestPost.id ?? "",
-                          userId: fetchProfile.profileResponse.value?.id ?? "",
+                          userId: profile?.id ?? "",
                           item: FeedItem(
-                            userId:
-                                fetchProfile.profileResponse.value?.id ?? "",
-                            username:
-                                fetchProfile.profileResponse.value?.username ??
-                                    "Unknown",
+                            userId: profile?.id ?? "",
+                            username: profile?.username ?? "Unknown",
                             title: latestPost.stressorName?.isNotEmpty == true
                                 ? latestPost.stressorName!
                                 : (latestPost.title ?? ""),
@@ -574,11 +592,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             postedAt:
                                 DateTime.tryParse(latestPost.createdAt ?? "") ??
                                     DateTime.now(),
-                            avatarPng:
-                                latestPost.userStressLevel?.emoji?.isNotEmpty ==
-                                        true
-                                    ? latestPost.userStressLevel!.emoji!
-                                    : "assets/image/default.png",
+                            avatarPng: _resolveEmojiPath(
+                              latestPost.userStressLevel?.emoji,
+                            ),
                           ),
                         );
                       }),
@@ -877,11 +893,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     //*  Profile Avatar
                     GestureDetector(
                       onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => EditProfile()),
-                        );
+                        final controller = Get.find<ChangeProfileController>();
+                        controller.updateIndex(7);
                       },
                       child: Obx(() {
                         final profile = fetchProfile.profileResponse.value;
