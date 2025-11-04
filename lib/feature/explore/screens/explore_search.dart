@@ -87,31 +87,35 @@ class ExploreSearch extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
+                // 🔙 Back Button
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
-                  // onTap: () {
-                  //   final profileController =
-                  //       Get.find<ChangeProfileController>();
-                  //   profileController.updateIndex(0);
-                  // },
-                  child: Image.asset('assets/image/arrownon.png',
-                      width: 18, height: 18),
-                ),
-                gapW4,
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.shade300),
+                  child: Image.asset(
+                    'assets/image/arrownon.png',
+                    width: 22.w,
+                    height: 22.h,
                   ),
-                  child: TextField(
-                    controller: searchFieldController,
-                    onChanged: exploreSearchController.onSearchChanged,
-                    decoration: const InputDecoration(
-                      hintText: 'Search stressors...',
-                      border: InputBorder.none,
-                      suffixIcon: Icon(Icons.search, color: Colors.grey),
+                ),
+                SizedBox(
+                    width: 8.w), // spacing between back arrow & search field
+
+                // 🔍 Search Field
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey.shade300),
+                    ),
+                    child: TextField(
+                      controller: searchFieldController,
+                      onChanged: exploreSearchController.onSearchChanged,
+                      decoration: const InputDecoration(
+                        hintText: 'Search stressors...',
+                        border: InputBorder.none,
+                        suffixIcon: Icon(Icons.search, color: Colors.grey),
+                      ),
                     ),
                   ),
                 ),
