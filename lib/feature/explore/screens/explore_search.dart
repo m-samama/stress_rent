@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:stress_rant/common_widgets/custom_text.dart';
 import 'package:stress_rant/core/helper/responsive_helper.dart';
 import 'package:stress_rant/core/utils/app_colors.dart';
+import 'package:stress_rant/core/utils/gap.dart';
 import 'package:stress_rant/feature/explore/controller/change_explore_controller.dart';
 import 'package:stress_rant/feature/explore/controller/fetch_category_controller.dart';
 import 'package:stress_rant/feature/explore/controller/fetch_single_stressor_controller.dart';
@@ -61,17 +62,17 @@ class ExploreSearch extends StatelessWidget {
                               width: 35.w,
                             ),
                           ),
-                          SizedBox(width: 8.w),
-                          GestureDetector(
-                            onTap: () {
-                              FocusScope.of(context).requestFocus(FocusNode());
-                            },
-                            child: Image.asset(
-                              "assets/icons/search_icon.png",
-                              height: 26.h,
-                              width: 26.w,
-                            ),
-                          ),
+                          // SizedBox(width: 8.w),
+                          // GestureDetector(
+                          //   onTap: () {
+                          //     FocusScope.of(context).requestFocus(FocusNode());
+                          //   },
+                          //   child: Image.asset(
+                          //     "assets/icons/search_icon.png",
+                          //     height: 26.h,
+                          //     width: 26.w,
+                          //   ),
+                          // ),
                         ],
                       ),
                     ],
@@ -84,22 +85,37 @@ class ExploreSearch extends StatelessWidget {
           // 🔍 Search Field
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: TextField(
-                controller: searchFieldController,
-                onChanged: exploreSearchController.onSearchChanged,
-                decoration: const InputDecoration(
-                  hintText: 'Search stressors...',
-                  border: InputBorder.none,
-                  suffixIcon: Icon(Icons.search, color: Colors.grey),
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  // onTap: () {
+                  //   final profileController =
+                  //       Get.find<ChangeProfileController>();
+                  //   profileController.updateIndex(0);
+                  // },
+                  child: Image.asset('assets/image/arrownon.png',
+                      width: 18, height: 18),
                 ),
-              ),
+                gapW4,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey.shade300),
+                  ),
+                  child: TextField(
+                    controller: searchFieldController,
+                    onChanged: exploreSearchController.onSearchChanged,
+                    decoration: const InputDecoration(
+                      hintText: 'Search stressors...',
+                      border: InputBorder.none,
+                      suffixIcon: Icon(Icons.search, color: Colors.grey),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
 
