@@ -99,6 +99,8 @@ class ExploreSearch extends StatelessWidget {
                 SizedBox(
                     width: 8.w), // spacing between back arrow & search field
 
+                    // as i mentioned previously you cannot reply to a reply, you should be able to reply again and again
+
                 // 🔍 Search Field
                 Expanded(
                   child: Container(

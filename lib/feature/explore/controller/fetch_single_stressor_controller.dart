@@ -45,14 +45,17 @@ class FetchSingleStressorController extends GetxController {
                 .toList(),
           );
         } else {
-          Get.snackbar("Error", "Unexpected response structure");
+          // Get.snackbar("Error", "Unexpected response structure");
+           logger.e("Error" "Unexpected response structure");
         }
       } else {
-        Get.snackbar("Error", "Invalid response format");
+        // Get.snackbar("Error", "Invalid response format");
+          logger.e("Error" "Invalid response format");
       }
     } catch (e) {
       logger.e("Exception: $e");
-      Get.snackbar("Error", "Failed to load posts");
+      // Get.snackbar("Error", "Failed to load posts");
+       logger.e("Error" "Failed to load posts");
     } finally {
       isLoading.value = false;
     }

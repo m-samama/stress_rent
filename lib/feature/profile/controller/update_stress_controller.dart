@@ -155,7 +155,8 @@ class UploadAvatarController extends GetxController {
           }
         } else {
           if (Get.context != null && !Get.isSnackbarOpen) {
-            Get.snackbar('Error', 'Invalid response format from server.');
+            // Get.snackbar('Error', 'Invalid response format from server.');
+             logger.e("Error" "Invalid response format from server");
           }
         }
       } else {

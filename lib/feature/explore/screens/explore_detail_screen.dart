@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:stress_rant/core/helper/responsive_helper.dart';
 import 'package:stress_rant/core/utils/app_colors.dart';
+import 'package:stress_rant/core/utils/gap.dart';
 import 'package:stress_rant/feature/home/controller/change_home_controller.dart';
 import 'package:stress_rant/feature/home/controller/comments_controller.dart';
 import 'package:stress_rant/feature/home/screens/notification.dart';
@@ -128,7 +129,18 @@ class _ExploreDetailScreenState extends State<ExploreDetailScreen> {
                 final data = fetchSingleStressorController.postResponse.value;
                 if (data == null || data.data == null || data.data!.isEmpty) {
                   return const Center(
-                      child: Text("No posts found for this stressor"));
+                    child: Center(
+                      child: Text(
+                        "No posts found for this stressor",
+                        style: TextStyle(
+                          color: Colors.black,
+                          decoration: TextDecoration.none,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  );
                 }
 
                 final posts = data.data!;
@@ -316,14 +328,47 @@ class _PostCardState extends State<PostCard> {
                   SizedBox(height: 4.h),
 
                   /// Post Title
-                  CustomText(
-                    text: widget.title,
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w400,
-                    color: const Color(0xff000000).withValues(alpha: 0.6),
+                  Center(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment
+                          .center, // 👈 Column ke andar center
+                      children: [
+                        Text(
+                          widget.title,
+                          textAlign:
+                              TextAlign.center, // 👈 text center horizontally
+                          style: TextStyle(
+                            decoration: TextDecoration.none,
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w400,
+                            color:
+                                const Color(0xff000000).withValues(alpha: 0.6),
+                          ),
+                        ),
+                        gapH4,
+                        Text(
+                          widget.snippet,
+                          textAlign:
+                              TextAlign.center, // 👈 text center horizontally
+                          style: TextStyle(
+                            decoration: TextDecoration.none,
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w400,
+                            color:
+                                const Color(0xff000000).withValues(alpha: 0.6),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                  //   CustomText(
+                  //   align: TextAlign.center,
+                  //   txt: post.content ?? "",
+                  //   fontSize: 14.sp,
+                  //   color: Colors.black54,
+                  // ),
 
-                  SizedBox(height: 10.h),
+                  SizedBox(height: 15.h),
 
                   /// Comments + Time + Reply Icon
                   Row(

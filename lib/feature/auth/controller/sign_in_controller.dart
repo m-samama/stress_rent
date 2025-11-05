@@ -107,51 +107,7 @@ class SignInController extends GetxController {
         );
       }
 
-      // if (response.isSuccess) {
-      //   final loginData = LoginResponse.fromJson(response.responseData);
-      //   loginResponse.value = loginData;
 
-      //   // ✅ Save token
-      //   await preferencesHelper.clear();
-      //   await preferencesHelper.setString("userToken", loginData.token);
-
-      //   // ✅ Save user info in prefs
-      //   await preferencesHelper.setString(
-      //     'UserInfo',
-      //     jsonEncode(loginData.user.toJson()),
-      //   );
-
-      //   // await preferencesHelper.setString(
-      //   //   'UserInfo',
-      //   //   jsonEncode(loginData.user),
-      //   // );
-
-      //   emailController.clear();
-      //   passwordController.clear();
-
-      //   // ✅ Navigate
-      //   Get.snackbar("Success", loginData.message,
-      //       backgroundColor: Colors.green, colorText: Colors.white);
-
-      //   await fetchProfile.fetchProfileDetails();
-      //   barController.selectedIcon();
-      //   await iconController.fetchStressorIcons();
-
-      //   Get.offAll(() => HomeNavScreen());
-
-      //   logger.i("User: ${loginData.user.username}");
-      //   logger.i("Role: ${loginData.user.role}");
-      //   logger.i("Token: ${loginData.token}");
-      // }
-
-      // else if (response.statusCode == 401 &&
-      //     response.responseData['message'] == 'Invalid credentials') {
-      //   Get.snackbar("Warning", "Invalid credentials",
-      //       backgroundColor: Colors.red, colorText: Colors.white);
-      // } else {
-      //   Get.snackbar("Warning", "Please check your internet connection!",
-      //       backgroundColor: Colors.red, colorText: Colors.white);
-      // }
     } catch (e) {
       debugPrint("❌ Error: $e");
     } finally {

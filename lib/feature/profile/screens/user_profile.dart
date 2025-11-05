@@ -571,6 +571,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   child: Text(
                     post.stressorName,
                     style: TextStyle(
+                      decoration: TextDecoration.none,
                       fontSize: 15.sp,
                       fontWeight: FontWeight.w600,
                       color: AppColors.primaryColordark.withOpacity(0.75),
@@ -606,6 +607,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             child: Text(
               post.content,
               style: TextStyle(
+                decoration: TextDecoration.none,
                 fontSize: 13.sp,
                 color: Colors.black.withOpacity(0.75),
               ),
@@ -632,6 +634,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   Text(
                     "${post.commentsCount}",
                     style: TextStyle(
+                      decoration: TextDecoration.none,
                       fontSize: 12.sp,
                       color: Colors.black.withOpacity(0.6),
                     ),
@@ -645,6 +648,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   Text(
                     post.createdAtFormatted,
                     style: TextStyle(
+                      decoration: TextDecoration.none,
                       fontSize: 12.sp,
                       color: Colors.grey,
                     ),
@@ -687,6 +691,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         Text(
           label,
           style: GoogleFonts.dmSans(
+            decoration: TextDecoration.none,
             color: Colors.black.withOpacity(0.6),
             fontSize: 14.sp,
             fontWeight: FontWeight.w400,

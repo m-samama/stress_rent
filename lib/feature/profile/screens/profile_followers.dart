@@ -113,19 +113,19 @@ class ProfileFollowers extends StatelessWidget {
                 SizedBox(
                   width: width / 3.8,
                 ),
-                Row(
-                  children: [
-                    Align(
-                      alignment: Alignment.center,
-                      child: CustomText(
-                        text: "hlthwarrior4",
-                        fontSize: 22.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xff000000),
-                      ),
-                    ),
-                  ],
-                ),
+                // Row(
+                //   children: [
+                //     Align(
+                //       alignment: Alignment.center,
+                //       child: CustomText(
+                //         text: "hlthwarrior4",
+                //         fontSize: 22.sp,
+                //         fontWeight: FontWeight.w600,
+                //         color: Color(0xff000000),
+                //       ),
+                //     ),
+                //   ],
+                // ),
               ],
             ),
           ),

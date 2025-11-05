@@ -150,7 +150,16 @@ class _PostCartDetailState extends State<PostCartDetail> {
 
           final resp = controller.response.value;
           if (resp == null || resp.data == null || resp.data!.post == null) {
-            return const Center(child: Text("No data available"));
+            return const Center(
+                child: Text(
+              "No data available",
+              style: TextStyle(
+                color: Colors.black,
+                decoration: TextDecoration.none,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ));
           }
 
           final post = resp.data!.post!;
@@ -166,11 +175,11 @@ class _PostCartDetailState extends State<PostCartDetail> {
                     children: [
                       GestureDetector(
                         onTap: () => Navigator.pop(context),
-                          // onTap: () {
-                          //   final profileController =
-                          //       Get.find<ChangeProfileController>();
-                          //   profileController.updateIndex(0);
-                          // },
+                        // onTap: () {
+                        //   final profileController =
+                        //       Get.find<ChangeProfileController>();
+                        //   profileController.updateIndex(0);
+                        // },
                         child: Image.asset('assets/image/arrownon.png',
                             width: 18, height: 18),
                       ),
@@ -269,6 +278,14 @@ class _PostCartDetailState extends State<PostCartDetail> {
                             CustomText(
                               align: TextAlign.center,
                               txt: post.title ?? "",
+                              fontSize: 15.sp,
+                              color: Colors.black,
+                              fontWeight: FontWeight.w400,
+                            ),
+                            gapH4,
+                            CustomText(
+                              align: TextAlign.center,
+                              txt: post.content ?? "",
                               fontSize: 14.sp,
                               color: Colors.black54,
                             ),

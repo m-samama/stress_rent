@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
+import 'package:stress_rant/core/utils/gap.dart';
+import 'package:stress_rant/feature/auth/screens/forgot_pass.dart';
 import 'package:stress_rant/feature/auth/screens/sign_up_screen.dart';
 import '../../../../core/utils/image_path.dart';
 import '../../../core/components/custom_button.dart';
@@ -170,8 +172,24 @@ class SignInScreen extends StatelessWidget {
                               ),
                             ),
                           ),
+                          gapH12,
+                          GestureDetector(
+                            onTap: () {
+                              Get.to(ForgotPass());
+                            },
+                            child: Text(
+                              "Forgot Password?",
+                              style: GoogleFonts.dmSans(
+                                  fontSize: 15.sp,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.primaryColor,
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: AppColors.primaryColordark),
+                            ),
+                          ),
+                          // Spacer(),
                           SizedBox(
-                            height: 160.h,
+                            height: 120.h,
                           ),
                           Align(
                             alignment: Alignment.bottomCenter,

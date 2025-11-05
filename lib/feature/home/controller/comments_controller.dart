@@ -35,7 +35,8 @@ class FetchPostCommentsController extends GetxController {
       if (data is Map<String, dynamic>) {
         response.value = PostWithCommentsResponse.fromJson(data);
       } else {
-        Get.snackbar("Error", "Invalid response format");
+        // Get.snackbar("Error", "Invalid response format");
+         logger.e("Error" "Invalid response format");
         logger.e("Invalid response: $data");
       }
     } catch (e) {
