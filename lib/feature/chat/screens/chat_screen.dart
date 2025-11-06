@@ -4,10 +4,9 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:stress_rant/feature/chat/controller/change_chat_controller.dart';
 import 'package:stress_rant/feature/chat/controller/data_controller.dart';
-import 'package:stress_rant/feature/chat/screens/chat_detail_screen.dart';
 import 'package:stress_rant/feature/home/screens/notification.dart';
-import 'package:stress_rant/feature/profile/screens/profile_screen.dart';
-import 'package:stress_rant/feature/profile/screens/setting_screen.dart';
+import 'package:stress_rant/feature/profile/controller/change_profile_controller.dart';
+
 import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../../../core/components/custom_text.dart';
 import '../../../core/helper/responsive_helper.dart';
@@ -20,6 +19,7 @@ class ChatScreen extends StatelessWidget {
   final changeHomeController = Get.find<ChangeChatController>();
   final preferencesHelper = SharedPreferencesHelper();
   final dataController = Get.put(DataController());
+  final controller = Get.find<ChangeProfileController>();
 
   Future<WebSocketChannel> connectWebSocket() async {
     // ignore: unused_local_variable
@@ -82,40 +82,41 @@ class ChatScreen extends StatelessWidget {
                                       width: 25.w,
                                     ),
                                   ),
-                                  SizedBox(
-                                    width: 8.w,
-                                  ),
-                                  GestureDetector(
-                                    onTap: () {
-                                      Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                              builder: (context) =>
-                                                  ProfileScreen()));
-                                    },
-                                    child: Image.asset(
-                                      "assets/image/Icon (Stroke).png",
-                                      height: 25.h,
-                                      width: 25.w,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: 8.w,
-                                  ),
-                                  GestureDetector(
-                                    onTap: () {
-                                      Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                              builder: (context) =>
-                                                  SettingScreen()));
-                                    },
-                                    child: Image.asset(
-                                      "assets/icons/setting.png",
-                                      height: 25.h,
-                                      width: 25.w,
-                                    ),
-                                  ),
+                                  // SizedBox(
+                                  //   width: 8.w,
+                                  // ),
+                                  // GestureDetector(
+                                  //   onTap: () {
+                                  //     Navigator.push(
+                                  //         context,
+                                  //         MaterialPageRoute(
+                                  //             builder: (context) =>
+                                  //                 ProfileScreen()));
+                                  //   },
+                                  //   child: Image.asset(
+                                  //     "assets/image/Icon (Stroke).png",
+                                  //     height: 25.h,
+                                  //     width: 25.w,
+                                  //   ),
+                                  // ),
+                                  // SizedBox(
+                                  //   width: 8.w,
+                                  // ),
+                                  // GestureDetector(
+                                  //   onTap: () {
+                                  //     controller.updateIndex(2);
+                                  //     // Navigator.push(
+                                  //     //     context,
+                                  //     //     MaterialPageRoute(
+                                  //     //         builder: (context) =>
+                                  //     //             SettingScreen()));
+                                  //   },
+                                  //   child: Image.asset(
+                                  //     "assets/icons/setting.png",
+                                  //     height: 25.h,
+                                  //     width: 25.w,
+                                  //   ),
+                                  // ),
                                 ],
                               ),
                             )

@@ -80,6 +80,7 @@ class Post1 {
   int? commentsCount;
   bool? isLiked;
   UserStressLevel1? userStressLevel;
+   final String? createdAtRelative; 
 
   Post1({
     this.id,
@@ -102,6 +103,7 @@ class Post1 {
     this.commentsCount,
     this.isLiked,
     this.userStressLevel,
+     this.createdAtRelative,
   });
 
   factory Post1.fromJson(Map<String, dynamic> json) => Post1(
@@ -114,6 +116,7 @@ class Post1 {
         content: json["content"],
         imageUrl: json["image_url"],
         createdAt: json["created_at"],
+         createdAtRelative: json['created_at_relative'],
         updatedAt: json["updated_at"],
         username: json["username"],
         avatar: json["avatar"],

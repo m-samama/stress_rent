@@ -13,7 +13,6 @@ import 'package:stress_rant/feature/home/model/trending_modal.dart';
 import 'package:stress_rant/feature/home/screens/notification.dart';
 import 'package:stress_rant/feature/home/screens/post_cart_detail.dart';
 import 'package:stress_rant/feature/home/widgets/shimmer_loader.dart';
-import 'package:stress_rant/feature/profile/screens/user_profile.dart';
 
 class HomeScreen extends StatelessWidget {
   HomeScreen({super.key});
@@ -150,10 +149,12 @@ class HomeScreen extends StatelessWidget {
                     item: FeedItem(
                       username: post.username ?? "Unknown",
                       title: post.stressorName ?? post.title ?? "",
-                      snippet: post.content ?? "",
+                      snippet: post.title ?? "",
                       comments: post.commentsCount,
-                      postedAt: DateTime.tryParse(post.createdAt ?? "") ??
-                          DateTime.now(),
+                      postedAt: post.createdAtRelative ?? "Just now",
+
+                      // postedAt: DateTime.tryParse(post.createdAt ?? "") ??
+                      //     DateTime.now(),
                       avatarPng: post.userStressLevel?.emoji?.isNotEmpty == true
                           ? post.userStressLevel!.emoji!
                           : "assets/image/default.png",
@@ -216,6 +217,8 @@ class _FeedTileState extends State<FeedTile> {
     postController.posts.removeWhere((p) => p.id == widget.postId);
   }
 
+  bool _isLoading = true;
+
   final homeController = Get.find<ChangeHomeController>();
   @override
   Widget build(BuildContext context) {
@@ -245,33 +248,63 @@ class _FeedTileState extends State<FeedTile> {
                 Row(
                   children: [
                     GestureDetector(
-                      // onTap: () {
-                      //   if (widget.item.userId.isNotEmpty) {
-                      //     Navigator.push(
-                      //       context,
-                      //       MaterialPageRoute(
-                      //         builder: (context) =>
-                      //             UserProfileScreen(userId: widget.item.userId),
-                      //       ),
-                      //     );
-                      //   }
-                      // },
                       onTap: () {
                         if (widget.item.userId.isNotEmpty) {
                           homeController.openUserProfile(widget.item.userId);
                         }
                       },
                       child: widget.item.avatarPng.startsWith('http')
-                          ? Image.network(
-                              widget.item.avatarPng,
-                              width: 25,
-                              height: 25,
-                              fit: BoxFit.fill,
-                              errorBuilder: (_, __, ___) => Image.asset(
-                                "assets/image/default.png",
-                                width: 25,
-                                height: 25,
-                              ),
+                          ? Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                if (_isLoading)
+                                  Shimmer.fromColors(
+                                    baseColor: const Color(0xFFD6F0FA),
+                                    highlightColor: const Color(0xFFF0F9FF),
+                                    child: Container(
+                                      width: 25,
+                                      height: 25,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ),
+                                Image.network(
+                                  widget.item.avatarPng,
+                                  width: 25,
+                                  height: 25,
+                                  fit: BoxFit.fill,
+                                  loadingBuilder:
+                                      (context, child, loadingProgress) {
+                                    if (loadingProgress == null) {
+                                      if (_isLoading) {
+                                        WidgetsBinding.instance
+                                            .addPostFrameCallback((_) {
+                                          setState(() => _isLoading = false);
+                                        });
+                                      }
+                                      return child;
+                                    } else {
+                                      return const SizedBox.shrink();
+                                    }
+                                  },
+                                  errorBuilder: (_, __, ___) {
+                                    if (_isLoading) {
+                                      WidgetsBinding.instance
+                                          .addPostFrameCallback((_) {
+                                        setState(() => _isLoading = false);
+                                      });
+                                    }
+                                    return Image.asset(
+                                      "assets/image/default.png",
+                                      width: 25,
+                                      height: 25,
+                                      fit: BoxFit.fill,
+                                    );
+                                  },
+                                ),
+                              ],
                             )
                           : Image.asset(
                               widget.item.avatarPng,
@@ -281,37 +314,61 @@ class _FeedTileState extends State<FeedTile> {
                             ),
                     ),
                     // GestureDetector(
+                    //   // onTap: () {
+                    //   //   if (widget.item.userId.isNotEmpty) {
+                    //   //     Navigator.push(
+                    //   //       context,
+                    //   //       MaterialPageRoute(
+                    //   //         builder: (context) =>
+                    //   //             UserProfileScreen(userId: widget.item.userId),
+                    //   //       ),
+                    //   //     );
+                    //   //   }
+                    //   // },
                     //   onTap: () {
                     //     if (widget.item.userId.isNotEmpty) {
-                    //       Navigator.push(
-                    //         context,
-                    //         MaterialPageRoute(
-                    //           builder: (context) =>
-                    //               UserProfileScreen(userId: widget.item.userId),
-                    //         ),
-                    //       );
+                    //       homeController.openUserProfile(widget.item.userId);
                     //     }
                     //   },
-                    //   child: Image.asset(
-                    //     widget.item.avatarPng,
-                    //     width: 28,
-                    //     height: 28,
-                    //   ),
+                    //   child: widget.item.avatarPng.startsWith('http')
+                    //       ? Image.network(
+                    //           widget.item.avatarPng,
+                    //           width: 25,
+                    //           height: 25,
+                    //           fit: BoxFit.fill,
+                    //           errorBuilder: (_, __, ___) => Image.asset(
+                    //             "assets/image/default.png",
+                    //             width: 25,
+                    //             height: 25,
+                    //           ),
+                    //         )
+                    //       : Image.asset(
+                    //           widget.item.avatarPng,
+                    //           width: 25,
+                    //           height: 25,
+                    //           fit: BoxFit.fill,
+                    //         ),
                     // ),
+
                     const SizedBox(width: 8),
                     Expanded(
                       child: GestureDetector(
                         onTap: () {
                           if (widget.item.userId.isNotEmpty) {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => UserProfileScreen(
-                                    userId: widget.item.userId),
-                              ),
-                            );
+                            homeController.openUserProfile(widget.item.userId);
                           }
                         },
+                        // onTap: () {
+                        //   if (widget.item.userId.isNotEmpty) {
+                        //     Navigator.push(
+                        //       context,
+                        //       MaterialPageRoute(
+                        //         builder: (context) => UserProfileScreen(
+                        //             userId: widget.item.userId),
+                        //       ),
+                        //     );
+                        //   }
+                        // },
                         child: Text(
                           widget.item.username,
                           style: const TextStyle(
@@ -338,13 +395,13 @@ class _FeedTileState extends State<FeedTile> {
                   ],
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(left: 36, right: 8, top: 2),
+                  padding: const EdgeInsets.only(left: 36, right: 8, top: 6),
                   child: Text(
                     widget.item.snippet,
                     style: const TextStyle(fontSize: 13, color: Colors.black87),
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Padding(
                   padding: const EdgeInsets.only(left: 12, right: 8),
                   child: Row(
@@ -413,8 +470,13 @@ class _FeedTileState extends State<FeedTile> {
                         ),
                       ),
                       const SizedBox(width: 4),
+                      // Text(
+                      //   timeAgo(widget.item.postedAt),
+                      //   style:
+                      //       const TextStyle(fontSize: 12, color: Colors.grey),
+                      // ),
                       Text(
-                        timeAgo(widget.item.postedAt),
+                        widget.item.postedAt, // direct from backend
                         style:
                             const TextStyle(fontSize: 12, color: Colors.grey),
                       ),
@@ -436,7 +498,7 @@ class FeedItem {
   final String title;
   final String snippet;
   final int comments;
-  final DateTime postedAt;
+  final String postedAt;
   final String avatarPng;
   final String userId;
 
@@ -458,7 +520,7 @@ final List<FeedItem> mockFeed = [
     title: "Postpartum",
     snippet: "Is there really another side to this?",
     comments: 22,
-    postedAt: DateTime.now().subtract(const Duration(hours: 1)),
+    postedAt: "1h ago",
     avatarPng: "assets/image/image34.png",
     userId: "user_123",
   ),
@@ -467,7 +529,7 @@ final List<FeedItem> mockFeed = [
     title: "Family",
     snippet: "MIL overstepping is pushing my limit",
     comments: 13,
-    postedAt: DateTime.now().subtract(const Duration(hours: 2)),
+    postedAt: "2h ago",
     avatarPng: "assets/image/image23.png",
     userId: "user_123",
   ),
@@ -476,7 +538,7 @@ final List<FeedItem> mockFeed = [
     title: "Work",
     snippet: "Work has me no good today",
     comments: 24,
-    postedAt: DateTime.now().subtract(const Duration(hours: 2)),
+    postedAt: "2h ago",
     avatarPng: "assets/image/image24.png",
     userId: "user_123",
   ),
@@ -485,7 +547,7 @@ final List<FeedItem> mockFeed = [
     title: "Thoughts",
     snippet: "I just want to say there are good days ahead",
     comments: 31,
-    postedAt: DateTime.now().subtract(const Duration(hours: 2)),
+    postedAt: "2h ago",
     avatarPng: "assets/image/image25.png",
     userId: "user_123",
   ),
@@ -494,7 +556,7 @@ final List<FeedItem> mockFeed = [
     title: "Thoughts",
     snippet: "I just want to say there are good days ahead",
     comments: 31,
-    postedAt: DateTime.now().subtract(const Duration(hours: 2)),
+    postedAt: "2h ago",
     avatarPng: "assets/image/image26.png",
     userId: "user_123",
   ),
@@ -510,6 +572,7 @@ class HighlightCardCarousel extends StatefulWidget {
 }
 
 class _HighlightCardCarouselState extends State<HighlightCardCarousel> {
+  final homeController = Get.find<ChangeHomeController>();
   final PageController _pageController = PageController(viewportFraction: 0.9);
   int _currentPage = 0;
   late final HighlightPostsController _controller;
@@ -653,15 +716,20 @@ class _HighlightCardCarouselState extends State<HighlightCardCarousel> {
                     GestureDetector(
                       onTap: () {
                         if ((item.user?.id ?? "").isNotEmpty) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  UserProfileScreen(userId: item.user!.id!),
-                            ),
-                          );
+                          homeController.openUserProfile(item.user!.id!);
                         }
                       },
+                      // onTap: () {
+                      //   if ((item.user?.id ?? "").isNotEmpty) {
+                      //     Navigator.push(
+                      //       context,
+                      //       MaterialPageRoute(
+                      //         builder: (context) =>
+                      //             UserProfileScreen(userId: item.user!.id!),
+                      //       ),
+                      //     );
+                      //   }
+                      // },
                       child: isImage
                           ? Image.network(
                               emojiOrUrl,
@@ -689,12 +757,19 @@ class _HighlightCardCarouselState extends State<HighlightCardCarousel> {
                             ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      item.user?.username ?? "Unknown",
-                      style: TextStyle(
-                        color: AppColors.primaryColordark,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                    GestureDetector(
+                      onTap: () {
+                        if ((item.user?.id ?? "").isNotEmpty) {
+                          homeController.openUserProfile(item.user!.id!);
+                        }
+                      },
+                      child: Text(
+                        item.user?.username ?? "Unknown",
+                        style: TextStyle(
+                          color: AppColors.primaryColordark,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],

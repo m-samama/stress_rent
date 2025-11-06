@@ -208,7 +208,8 @@ class _ExploreDetailScreenState extends State<ExploreDetailScreen> {
                               title: post.title ?? "",
                               snippet: post.content ?? "",
                               comments: post.commentsCount ?? 0,
-                              postedAt: post.createdAt ?? "",
+                              // postedAt: post.createdAt ?? "",
+                              postedAt: post.createdAtRelative ?? "Just now",
                               emoji: post.userStressLevel?.emoji ??
                                   "assets/image/default.png");
                         },
@@ -395,12 +396,19 @@ class _PostCardState extends State<PostCard> {
                         height: 12,
                       ),
                       SizedBox(width: 8.w),
-                      CustomText(
-                        text: widget.postedAt,
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w400,
-                        color: const Color(0xff000000).withValues(alpha: 0.6),
+                      Text(
+                        widget.postedAt, // direct from backend
+                        style:
+                            const TextStyle(
+                              decoration: TextDecoration.none,
+                              fontSize: 12, color: Colors.grey),
                       ),
+                      // CustomText(
+                      //   text: widget.postedAt,
+                      //   fontSize: 14.sp,
+                      //   fontWeight: FontWeight.w400,
+                      //   color: const Color(0xff000000).withValues(alpha: 0.6),
+                      // ),
                     ],
                   ),
 

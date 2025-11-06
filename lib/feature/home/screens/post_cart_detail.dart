@@ -11,7 +11,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:stress_rant/feature/home/screens/notification.dart';
 import 'package:stress_rant/feature/home/widgets/shimmer_loader.dart';
 
-import 'package:timeago/timeago.dart' as timeago;
+// import 'package:timeago/timeago.dart' as timeago;
 
 class PostCartDetail extends StatefulWidget {
   final String postId;
@@ -275,18 +275,18 @@ class _PostCartDetailState extends State<PostCartDetail> {
                               ],
                             ),
                             SizedBox(height: 6.h),
-                            CustomText(
-                              align: TextAlign.center,
-                              txt: post.title ?? "",
-                              fontSize: 15.sp,
-                              color: Colors.black,
-                              fontWeight: FontWeight.w400,
-                            ),
-                            gapH4,
+                            // CustomText(
+                            //   align: TextAlign.center,
+                            //   txt: post.title ?? "",
+                            //   fontSize: 15.sp,
+                            //   color: Colors.black,
+                            //   fontWeight: FontWeight.w400,
+                            // ),
+                            // gapH4,
                             CustomText(
                               align: TextAlign.center,
                               txt: post.content ?? "",
-                              fontSize: 14.sp,
+                              fontSize: 15.sp,
                               color: Colors.black54,
                             ),
                             SizedBox(height: 8.h),
@@ -327,10 +327,17 @@ class _PostCartDetailState extends State<PostCartDetail> {
                                     width: 12, height: 12),
                                 SizedBox(width: 4.w),
                                 Text(
-                                  _formatTimeAgo(post.createdAt),
+                                  post.createdAtRelative ??
+                                      "Just now", // ✅ backend ka relative time
                                   style: TextStyle(
                                       fontSize: 12.sp, color: Colors.black54),
                                 ),
+
+                                // Text(
+                                //   _formatTimeAgo(post.createdAt),
+                                //   style: TextStyle(
+                                //       fontSize: 12.sp, color: Colors.black54),
+                                // ),
                               ],
                             ),
                           ],
@@ -488,9 +495,15 @@ class _PostCartDetailState extends State<PostCartDetail> {
                           ),
                         ),
                       ),
-                      Text(_formatTimeAgo(c.createdAt),
-                          style: TextStyle(
-                              fontSize: 12.sp, color: Colors.black54)),
+                      Text(
+                        c.createdAtRelative ??
+                            "Just now", // ✅ backend ka relative time
+                        style:
+                            TextStyle(fontSize: 12.sp, color: Colors.black54),
+                      ),
+                      // Text(_formatTimeAgo(c.createdAt),
+                      //     style: TextStyle(
+                      //         fontSize: 12.sp, color: Colors.black54)),
                     ],
                   ),
 
@@ -646,17 +659,17 @@ class _PostCartDetailState extends State<PostCartDetail> {
     });
   }
 
-  String _formatTimeAgo(String? dateString) {
-    if (dateString == null || dateString.isEmpty) return '';
-    try {
-      final dateTime = DateTime.parse(dateString).toLocal();
-      final diff = DateTime.now().difference(dateTime);
-      if (diff.inMinutes < 60) return '${diff.inMinutes}m';
-      if (diff.inHours < 24) return '${diff.inHours}h';
-      if (diff.inDays < 7) return '${diff.inDays}d';
-      return timeago.format(dateTime);
-    } catch (e) {
-      return '';
-    }
-  }
+  // String _formatTimeAgo(String? dateString) {
+  //   if (dateString == null || dateString.isEmpty) return '';
+  //   try {
+  //     final dateTime = DateTime.parse(dateString).toLocal();
+  //     final diff = DateTime.now().difference(dateTime);
+  //     if (diff.inMinutes < 60) return '${diff.inMinutes}m';
+  //     if (diff.inHours < 24) return '${diff.inHours}h';
+  //     if (diff.inDays < 7) return '${diff.inDays}d';
+  //     return timeago.format(dateTime);
+  //   } catch (e) {
+  //     return '';
+  //   }
+  // }
 }

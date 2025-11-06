@@ -114,6 +114,8 @@ class PostItem {
   final int likesCount;
   final int commentsCount;
   final UserStressLevel? userStressLevel;
+  final String? createdAtRelative; // add this line
+
 
   PostItem({
     required this.id,
@@ -133,6 +135,9 @@ class PostItem {
     this.likesCount = 0,
     this.commentsCount = 0,
     this.userStressLevel,
+    this.createdAtRelative,
+
+    
   });
 
   factory PostItem.fromJson(Map<String, dynamic> json) {
@@ -145,6 +150,7 @@ class PostItem {
       content: json['content'],
       imageUrl: json['image_url'],
       createdAt: json['created_at'],
+      createdAtRelative: json['created_at_relative'],
       updatedAt: json['updated_at'],
       username: json['username'],
       avatar: json['avatar'],
