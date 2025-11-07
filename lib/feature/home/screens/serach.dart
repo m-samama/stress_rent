@@ -16,13 +16,13 @@ class SearchScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String timeAgo(DateTime dt) {
-      final diff = DateTime.now().difference(dt);
-      if (diff.inDays > 0) return "${diff.inDays}d";
-      if (diff.inHours > 0) return "${diff.inHours}h";
-      if (diff.inMinutes > 0) return "${diff.inMinutes}m";
-      return "now";
-    }
+    // String timeAgo(DateTime dt) {
+    //   final diff = DateTime.now().difference(dt);
+    //   if (diff.inDays > 0) return "${diff.inDays}d";
+    //   if (diff.inHours > 0) return "${diff.inHours}h";
+    //   if (diff.inMinutes > 0) return "${diff.inMinutes}m";
+    //   return "now";
+    // }
 
     final ResponsiveHelper responsiveHelper = ResponsiveHelper(context);
     final MySearch.SearchController searchController =
@@ -245,10 +245,12 @@ class SearchScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  timeAgo(
-                                    DateTime.tryParse(post.createdAt ?? "") ??
-                                        DateTime.now(),
-                                  ),
+                                  // timeAgo(
+                                  //   DateTime.tryParse(post.createdAt ?? "") ??
+                                  //       DateTime.now(),
+                                  // ),
+
+                                  post.createdAtFormatted ?? "Just now",
                                   style: const TextStyle(
                                       fontSize: 12, color: Colors.grey),
                                 ),

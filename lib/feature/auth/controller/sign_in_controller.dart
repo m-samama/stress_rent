@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:logger/logger.dart';
 import 'package:stress_rant/feature/auth/controller/stressor_icon_controller.dart';
 import 'package:stress_rant/feature/auth/model/login_modal.dart';
+import 'package:stress_rant/feature/bottom_nav/controller/bottom_nav_controller.dart';
 import '../../../core/helper/sheared_prefarences_helper.dart';
 import '../../../core/network_caller/service/service.dart';
 import '../../../core/network_caller/utils/utils.dart';
@@ -74,6 +75,11 @@ class SignInController extends GetxController {
         await fetchProfile.fetchProfileDetails();
         barController.selectedIcon();
         await iconController.fetchStressorIcons();
+        // ✅ Reset BottomNavController before going to home
+if (Get.isRegistered<BottomNavController>()) {
+  Get.delete<BottomNavController>();
+}
+Get.put(BottomNavController());
 
         Get.offAll(() => HomeNavScreen());
 

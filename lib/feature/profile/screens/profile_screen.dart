@@ -395,7 +395,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   child: CustomText(
                                     text: profile.username ?? "No username",
                                     fontSize: 20.sp,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w500,
                                     color: Colors.black,
                                     overflow: TextOverflow.ellipsis,
                                   ),

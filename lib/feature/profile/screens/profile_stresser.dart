@@ -21,7 +21,7 @@ class StressLevelUI extends StatelessWidget {
 
       // Empty
       if (controller.stressLevels.isEmpty) {
-        return const Center(child: Text("No Stress Levels Found"));
+        return const StressLevelShimmer();
       }
 
       //  Generate bar keys only once (when list changes)
