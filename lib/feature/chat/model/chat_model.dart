@@ -45,3 +45,39 @@ class Message {
     };
   }
 }
+
+/////////////////////////////////
+class Conversation {
+  final String id;
+  final String? lastMessage;
+  final String updatedAt;
+  final String otherUserId;
+  final String otherUserUsername;
+  final String? otherUserAvatar;
+  final String? otherUserBio;
+  final int unreadCount;
+
+  Conversation({
+    required this.id,
+    this.lastMessage,
+    required this.updatedAt,
+    required this.otherUserId,
+    required this.otherUserUsername,
+    this.otherUserAvatar,
+    this.otherUserBio,
+    required this.unreadCount,
+  });
+
+  factory Conversation.fromJson(Map<String, dynamic> json) {
+    return Conversation(
+      id: json['id'] ?? '',
+      lastMessage: json['lastMessage'],
+      updatedAt: json['updated_at'] ?? '',
+      otherUserId: json['other_user_id'] ?? '',
+      otherUserUsername: json['other_user_username'] ?? '',
+      otherUserAvatar: json['other_user_avatar'],
+      otherUserBio: json['other_user_bio'],
+      unreadCount: json['unread_count'] ?? 0,
+    );
+  }
+}

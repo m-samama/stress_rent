@@ -12,7 +12,7 @@ import 'package:stress_rant/feature/profile/screens/setting_screen.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 class ChatDetailScreen extends StatelessWidget {
-  ChatDetailScreen({super.key});
+  ChatDetailScreen({super.key, required String receiverId, required String receiverName});
 
   final changeHomeController = Get.find<ChangeChatController>();
   final preferencesHelper = SharedPreferencesHelper();
